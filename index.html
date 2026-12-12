@@ -68,6 +68,27 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(460px,94vw);background
 dialog::backdrop{background:rgba(0,0,0,.5)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.roles{grid-template-columns:1fr}.top .sub{display:none}h2{font-size:19px}}
+.home{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pc{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;color:var(--ink);transition:.2s;position:relative;overflow:hidden}
+.pc:hover{border-color:var(--red);transform:translateY(-4px);box-shadow:0 14px 28px rgba(158,20,34,.18)}
+.pc .ic{font-size:30px;width:56px;height:56px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.pc h3{margin:0 0 4px;font-size:20px}.pc .big{font-size:30px;font-weight:800;color:var(--red)}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.it{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.st{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.st .nm{font-weight:600;font-size:13px}.st .v{font-weight:800;font-size:12px;min-width:38px;text-align:right}
+.st .bar{grid-column:1/3}
+input[type=range]{padding:0;accent-color:#9E1422;grid-column:1/3;height:22px;border:0;background:none}
+textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;min-height:130px}
+@media(max-width:700px){.home,.items{grid-template-columns:1fr}}
+.t-gray{background:#e5e7eb;color:#374151}
+.sg{border-top:1px dashed var(--line);padding:10px 0;display:grid;gap:6px}
+.sg .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sg select,.sg input{width:auto;padding:6px 8px;font-size:14px;border-radius:9px}
+.sg input[type=number]{width:96px}
+.srow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.srow input{padding:7px 8px;font-size:14px;width:auto;flex:1 1 90px;min-width:0}.srow .sn{flex:2 1 150px}
+@media(max-width:700px){dialog{width:96vw}}
 </style>
 </head>
 <body>
@@ -93,68 +114,80 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <header class="hide" id="hdr">
  <div class="top">
-  <div><div><span class="brand t1">SGC</span> &nbsp;<span class="t2">Tiến độ thi công Phú Quốc</span></div><div class="sub">Theo dõi 4 dự án trọng điểm: Apec • DT975 • LRT • Sân bay</div></div>
+  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="brand t1">SGC</span> &nbsp;<span class="t2">Tiến độ thi công Phú Quốc</span></div><div class="sub">Theo dõi 4 dự án trọng điểm: Apec • DT975 • LRT • Sân bay</div></button>
   <div class="user"><span class="pill" id="who"></span><button class="btn sm" style="background:rgba(0,0,0,.25)" onclick="logout()">Đăng xuất</button></div>
  </div>
- <nav class="tabs" id="tabs"></nav>
 </header>
 
 <main class="hide" id="app">
- <section class="card">
-  <div class="row">
-   <div><span class="eyebrow" id="eb"></span><h2 id="pt"></h2><div class="mute" id="pd"></div></div>
-   <div class="row" style="gap:8px">
-    <button class="btn sm hide" id="bAdd" onclick="openForm()">＋ Thêm hạng mục</button>
-    <button class="btn sm ok" onclick="exportXlsx()">⬇ Xuất Excel</button>
-    <button class="btn sm ghost hide" id="bReset" onclick="resetData()">Khôi phục dữ liệu mẫu</button>
+ <section id="home" class="grid" style="display:grid;gap:14px">
+  <div><span class="eyebrow">Danh mục dự án</span><h2>Chọn dự án để xem tiến độ</h2><div class="mute">Mỗi dự án gồm nhiều hạng mục; mỗi hạng mục gồm các bước: Tạo PR, PO → Mua hàng → Làm mặt bằng → Nhập cây → Thi công...</div></div>
+  <div class="home" id="cards"></div>
+ </section>
+ <section id="proj" class="hide" style="display:grid;gap:16px">
+  <div class="card">
+   <button class="btn sm ghost" onclick="go('')" style="margin-bottom:10px">← Về danh sách dự án</button>
+   <div class="row">
+    <div><span class="eyebrow" id="eb"></span><h2 id="pt"></h2><div class="mute" id="pd"></div></div>
+    <div class="row" style="gap:8px">
+     <button class="btn sm hide" id="bAdd" onclick="openForm()">＋ Thêm hạng mục</button>
+     <button class="btn sm ok" onclick="exportXlsx()">⬇ Xuất Excel</button>
+     <button class="btn sm ghost hide" id="bReset" onclick="resetData()">Khôi phục dữ liệu mẫu</button>
+    </div>
    </div>
+   <div class="stats" id="stats" style="margin-top:14px"></div>
   </div>
-  <div class="stats" id="stats" style="margin-top:14px"></div>
- </section>
- <section class="card">
-  <div class="eyebrow">Biểu đồ tiến độ</div>
-  <div class="chartwrap"><canvas id="ch"></canvas></div>
- </section>
- <section class="card">
-  <div class="row" style="margin-bottom:10px"><div class="eyebrow">Chi tiết hạng mục</div>
-   <div style="min-width:200px;flex:0 1 280px"><input id="q" placeholder="Tìm hạng mục, người phụ trách..." oninput="render()" style="padding:8px 12px;font-size:14px"></div></div>
-  <div class="tw"><table><thead><tr><th>Hạng mục</th><th>Phụ trách</th><th>Kế hoạch</th><th>Thực hiện</th><th style="width:170px">Hoàn thành</th><th>Hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-  <p class="mute">Dữ liệu hiển thị là dữ liệu mẫu để minh họa; Admin có thể chỉnh sửa theo số liệu thực tế. Dữ liệu lưu trên trình duyệt này.</p>
+  <div class="card"><div class="eyebrow">Biểu đồ tiến độ theo hạng mục</div><div class="chartwrap"><canvas id="ch"></canvas></div></div>
+  <div class="card">
+   <div class="row" style="margin-bottom:12px"><div class="eyebrow">Hạng mục &amp; các bước thực hiện</div>
+    <div style="min-width:200px;flex:0 1 280px"><input id="q" placeholder="Tìm hạng mục, người phụ trách..." oninput="render()" style="padding:8px 12px;font-size:14px"></div></div>
+   <div class="items" id="items"></div>
+   <p class="mute">Dữ liệu hiển thị là dữ liệu mẫu để minh họa; Admin có thể chỉnh sửa. Dữ liệu lưu trên trình duyệt này.</p>
+  </div>
  </section>
 </main>
 
-<dialog id="dlg">
+<dialog id="dlg" style="width:min(760px,95vw)">
  <form id="f" method="dialog" style="margin:0">
-  <h3 id="dt" style="margin:0 0 4px;color:var(--red)"></h3>
-  <label>Hạng mục</label><input id="fn" required>
-  <div class="g2"><div><label>Đơn vị</label><input id="fu" required></div><div><label>Phụ trách</label><input id="fo"></div>
-  <div><label>Khối lượng kế hoạch</label><input id="fp" type="number" min="0.01" step="any" required></div><div><label>Lũy kế thực hiện</label><input id="fd" type="number" min="0" step="any" required></div></div>
-  <label>Hạn hoàn thành</label><input id="fe" type="date">
+  <h3 id="dt" style="margin:0 0 4px;color:var(--red)">Hạng mục</h3>
+  <div class="g2"><div><label>Tên hạng mục</label><input id="fn" required></div><div><label>Phụ trách</label><input id="fo"></div></div>
+  <label>Các bước: tên • deadline • kế hoạch • đơn vị</label>
+  <div id="fsr"></div>
+  <button type="button" class="btn sm ghost" onclick="addRow()">＋ Thêm bước</button>
   <div class="err" id="ferr"></div>
-  <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="dlg.close()">Hủy</button><button class="btn" id="fs">Lưu</button></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="dlg.close()">Hủy</button><button class="btn">Lưu</button></div>
  </form>
 </dialog>
 
 <script>
-const KEY='pq-tiendo-v1',ACC={manager:{u:'quanly',p:'quanly@123',n:'Quản lý'},admin:{u:'admin',p:'admin@123',n:'Admin'}};
+const KEY='pq-tiendo-v3',ACC={manager:{u:'quanly',p:'quanly@123',n:'Quản lý'},admin:{u:'admin',p:'admin@123',n:'Admin'}};
 const P=[
- {id:'apec',name:'Dự án Apec',desc:'Tổ hợp dự án Apec tại Phú Quốc — hạ tầng và cảnh quan.'},
- {id:'dt975',name:'Dự án đường DT975',desc:'Nâng cấp, mở rộng tuyến đường tỉnh DT975.'},
- {id:'lrt',name:'Dự án đường LRT',desc:'Tuyến đường sắt đô thị nhẹ (LRT) khu vực Phú Quốc.'},
- {id:'airport',name:'Dự án sân bay',desc:'Mở rộng nhà ga và đường băng sân bay Phú Quốc.'}];
-const I=(n,u,p,d,o,e)=>({id:Math.random().toString(36).slice(2,9),name:n,unit:u,plan:p,done:d,owner:o,due:e});
+ {id:'apec',ic:'🏨',name:'Dự án Apec',desc:'Tổ hợp dự án Apec tại Phú Quốc — hạ tầng và cảnh quan.'},
+ {id:'dt975',ic:'🛣️',name:'Dự án đường DT975',desc:'Nâng cấp, mở rộng tuyến đường tỉnh DT975.'},
+ {id:'lrt',ic:'🚆',name:'Dự án đường LRT',desc:'Tuyến đường sắt đô thị nhẹ (LRT) khu vực Phú Quốc.'},
+ {id:'airport',ic:'✈️',name:'Dự án sân bay',desc:'Mở rộng nhà ga và khu vực sân bay Phú Quốc.'}];
+const SL={todo:'Chưa bắt đầu',doing:'Đang thực hiện',done:'Hoàn thành',hold:'Tạm dừng'};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+// M(tên, phụ trách, số cây, diện tích m², hạn cuối, tỷ lệ hoàn thành từng bước)
+const M=(n,o,t,a,end,f)=>{const T=[['Tạo PR, PO','bộ hồ sơ',1],['Mua hàng','cây',t],['Làm mặt bằng','m²',a],['Nhập cây','cây',t],['Thi công','m²',a],['Nghiệm thu','biên bản',1]];
+ return {id:uid(),name:n,owner:o,stages:T.map((x,k)=>{const d=Math.round(x[2]*f[k]);return {id:uid(),name:x[0],unit:x[1],plan:x[2],done:d,due:addDays(end,-(5-k)*30),status:d>=x[2]?'done':d>0?'doing':'todo'}})}};
 const SEED=()=>({
- apec:[I('San nền khu A','m³',120000,96000,'Nguyễn Văn An','2027-03-30'),I('Hạ tầng kỹ thuật','m',8500,5100,'Trần Thị Bình','2027-06-30'),I('Trồng cây xanh cảnh quan','cây',2400,600,'Lê Hoàng Cường','2027-09-15'),I('Hệ thống chiếu sáng','trụ',320,320,'Phạm Quốc Dũng','2026-11-30')],
- dt975:[I('Đào đắp nền đường','m³',210000,189000,'Võ Minh Em','2027-02-28'),I('Móng cấp phối đá dăm','m²',64000,38400,'Đặng Văn Phúc','2027-05-31'),I('Thảm bê tông nhựa','m²',64000,6400,'Hồ Thị Giang','2027-08-31'),I('Hệ thống thoát nước','m',12600,9450,'Bùi Anh Hào','2026-12-31')],
- lrt:[I('Khảo sát và giải phóng mặt bằng','ha',46,41,'Ngô Thanh Hà','2026-12-15'),I('Móng trụ cầu cạn','trụ',180,63,'Đinh Công Khánh','2027-10-31'),I('Dầm cầu đúc sẵn','dầm',540,92,'Mai Xuân Lộc','2028-03-31'),I('Nhà ga tuyến chính','ga',9,1,'Lý Hải Minh','2028-06-30')],
- airport:[I('Mở rộng sân đỗ tàu bay','m²',85000,59500,'Phan Thị Nga','2027-04-30'),I('Nhà ga hành khách T2','m²',42000,16800,'Trương Quốc Oai','2027-12-31'),I('Đường lăn kết nối','m',3200,3200,'Dương Văn Phát','2026-10-31'),I('Hệ thống đèn tín hiệu','bộ',640,128,'Cao Thị Quỳnh','2027-06-30')]});
-let D,role=null,cur='apec',pend=null,edit=null,chart;
+ apec:[M('Cảnh quan khu A','Nguyễn Văn An',800,12000,'2027-03-30',[1,1,1,.8,.45,0]),M('Cảnh quan trục chính','Trần Thị Bình',650,9500,'2027-06-30',[1,1,.6,.2,0,0]),M('Công viên trung tâm','Lê Hoàng Cường',950,20000,'2027-09-15',[1,.7,0,0,0,0]),M('Chiếu sáng cảnh quan','Phạm Quốc Dũng',120,3000,'2026-11-30',[1,1,1,1,1,1])],
+ dt975:[M('Tuyến cây dọc đường đoạn 1','Võ Minh Em',500,6000,'2027-02-28',[1,1,1,.9,.7,.2]),M('Tuyến cây dọc đường đoạn 2','Đặng Văn Phúc',480,5800,'2027-05-31',[1,1,.8,.4,.1,0]),M('Dải phân cách trung tâm','Hồ Thị Giang',300,3500,'2026-12-31',[1,1,1,1,.6,0])],
+ lrt:[M('Cảnh quan ga trung tâm','Ngô Thanh Hà',420,5200,'2027-10-31',[1,.6,.2,0,0,0]),M('Hành lang tuyến LRT','Đinh Công Khánh',1200,18000,'2028-03-31',[.8,0,0,0,0,0]),M('Vườn đứng trụ cầu cạn','Mai Xuân Lộc',600,2400,'2028-06-30',[.4,0,0,0,0,0])],
+ airport:[M('Cảnh quan sảnh nhà ga T2','Phan Thị Nga',350,4200,'2027-04-30',[1,1,1,.7,.3,0]),M('Quảng trường trước ga','Trương Quốc Oai',520,8000,'2027-12-31',[1,.8,.4,0,0,0]),M('Đảo giao thông kết nối','Dương Văn Phát',150,1800,'2026-10-31',[1,1,1,1,1,1])]});
+let D,role=null,cur='',edit=null,chart,pend=null;
 const $=id=>document.getElementById(id);
 function load(){try{const s=localStorage.getItem(KEY);D=s?JSON.parse(s):SEED()}catch(e){D=SEED()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-const pct=i=>Math.min(100,Math.round(i.done/i.plan*1000)/10);
+const sp=g=>g.plan>0?Math.min(100,Math.round(g.done/g.plan*1000)/10):0;
+const pct=i=>i.stages.length?Math.round(i.stages.reduce((s,g)=>s+sp(g),0)/i.stages.length*10)/10:0;
 const today=()=>new Date().toISOString().slice(0,10);
-const st=i=>pct(i)>=100?['Hoàn thành','t-ok']:(i.due&&i.due<today()?['Quá hạn','t-late']:['Đang thực hiện','t-run']);
+const late=g=>g.status!=='done'&&g.due&&g.due<today();
+const sst=g=>g.status==='done'?['Hoàn thành','t-ok']:late(g)?['Quá hạn','t-late']:g.status==='doing'?['Đang thực hiện','t-run']:g.status==='hold'?['Tạm dừng','t-gray']:['Chưa bắt đầu','t-gray'];
+const st=i=>pct(i)>=100?['Hoàn thành','t-ok']:i.stages.some(late)?['Quá hạn','t-late']:['Đang thực hiện','t-run'];
+const endOf=i=>i.stages.map(g=>g.due).filter(Boolean).sort().pop()||'';
 const avg=a=>a.length?Math.round(a.reduce((s,i)=>s+pct(i),0)/a.length*10)/10:0;
 const fd=s=>s?s.split('-').reverse().join('/'):'—';
 const nf=n=>Number(n).toLocaleString('vi-VN');
@@ -167,52 +200,67 @@ $('lform').addEventListener('submit',e=>{e.preventDefault();const a=ACC[pend];
 function enter(r){role=r;try{sessionStorage.setItem('pq-role',r)}catch(e){}
  $('gate').classList.add('hide');$('hdr').classList.remove('hide');$('app').classList.remove('hide');
  $('who').textContent='👤 '+ACC[r].n;$('bAdd').classList.toggle('hide',r!=='admin');$('bReset').classList.toggle('hide',r!=='admin');
- location.hash=cur;render();}
+ route();}
 function logout(){role=null;try{sessionStorage.removeItem('pq-role')}catch(e){}
  $('gate').classList.remove('hide');$('hdr').classList.add('hide');$('app').classList.add('hide');backRole()}
+function go(id){cur=id;location.hash=id;route()}
+function route(){if(!role)return;const h=location.hash.slice(1);cur=P.some(p=>p.id===h)?h:'';
+ $('home').classList.toggle('hide',!!cur);$('proj').classList.toggle('hide',!cur);window.scrollTo(0,0);cur?render():home()}
+window.addEventListener('hashchange',route);
 
-function tabs(){$('tabs').innerHTML=P.map(p=>`<button class="tab ${p.id===cur?'on':''}" onclick="go('${p.id}')">${p.name}<b>${avg(D[p.id])}%</b></button>`).join('')}
-function go(id){cur=id;location.hash=id;render()}
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P.some(p=>p.id===h)&&h!==cur&&role){cur=h;render()}});
+function home(){$('cards').innerHTML=P.map(p=>{const it=D[p.id],v=avg(it),l=it.filter(i=>st(i)[1]==='t-late').length;
+ return `<button class="pc" onclick="go('${p.id}')"><div class="ic">${p.ic}</div><h3>${p.name}</h3><div class="mute" style="margin-bottom:12px">${p.desc}</div>
+ <div class="row" style="flex-wrap:nowrap"><span class="big">${v}%</span><span class="mute" style="text-align:right">${it.length} hạng mục${l?` • <b style="color:var(--bad)">${l} quá hạn</b>`:''}</span></div>
+ <div class="bar" style="margin-top:8px"><i style="width:${v}%"></i></div><div style="margin-top:14px;font-weight:800;color:var(--red);font-size:13px">Vào dự án →</div></button>`}).join('')}
 
 function render(){
  const p=P.find(x=>x.id===cur),items=D[cur],q=$('q').value.trim().toLowerCase();
- tabs();$('eb').textContent=ACC[role].n+' • Phòng TKDV SGC';$('pt').textContent=p.name;$('pd').textContent=p.desc;
- const done=items.filter(i=>pct(i)>=100).length,late=items.filter(i=>st(i)[1]==='t-late').length;
- $('stats').innerHTML=[['Số hạng mục',items.length],['Hoàn thành TB',avg(items)+'%'],['Đã hoàn thành',done],['Quá hạn',late]].map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div></div>`).join('');
+ $('eb').textContent=ACC[role].n+' • Phòng TKDV SGC';$('pt').textContent=p.name;$('pd').textContent=p.desc;
+ const done=items.filter(i=>pct(i)>=100).length,l=items.filter(i=>st(i)[1]==='t-late').length;
+ $('stats').innerHTML=[['Số hạng mục',items.length],['Hoàn thành TB',avg(items)+'%'],['Đã hoàn thành',done],['Quá hạn',l]].map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div></div>`).join('');
  const list=items.filter(i=>!q||(i.name+' '+i.owner).toLowerCase().includes(q));
- $('tb').innerHTML=list.length?list.map(i=>{const s=st(i),v=pct(i);return `<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.owner)||'—'}</td><td>${nf(i.plan)} ${esc(i.unit)}</td><td>${nf(i.done)} ${esc(i.unit)}</td>
- <td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar ${v>=100?'done':''}" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div></td><td>${fd(i.due)}</td><td><span class="tag ${s[1]}">${s[0]}</span></td>
- <td style="white-space:nowrap"><button class="btn sm" onclick="openForm('${i.id}')">${role==='admin'?'Sửa':'Cập nhật'}</button>${role==='admin'?` <button class="btn sm ghost" onclick="del('${i.id}')">Xóa</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="8" class="mute" style="text-align:center;padding:24px">Chưa có hạng mục phù hợp.</td></tr>';
+ $('items').innerHTML=list.length?list.map(i=>{const s=st(i),v=pct(i);return `<div class="it"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div><b style="font-size:15px">${esc(i.name)}</b><div class="mute">${esc(i.owner)||'—'} • Hạn cuối ${fd(endOf(i))}</div></div><span class="tag ${s[1]}">${s[0]}</span></div>
+ <div class="row" style="flex-wrap:nowrap;gap:8px;margin:10px 0 4px"><div class="bar ${v>=100?'done':''}" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div>
+ ${i.stages.map((g,k)=>{const t=sst(g),w=sp(g);return `<div class="sg"><div class="row" style="flex-wrap:nowrap"><b style="font-size:13px">${k+1}. ${esc(g.name)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+ <div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar ${w>=100?'done':''}" style="flex:1"><i style="width:${w}%"></i></div><b style="font-size:12px">${w}%</b></div>
+ <div class="mute">Deadline: <b>${fd(g.due)}</b> • Kế hoạch: ${nf(g.plan)} ${esc(g.unit)}</div>
+ <div class="ctl"><select aria-label="Trạng thái" onchange="setSt('${i.id}','${g.id}',this.value)">${Object.entries(SL).map(([c,n])=>`<option value="${c}" ${c===g.status?'selected':''}>${n}</option>`).join('')}</select>
+ <label style="margin:0;text-transform:none">Lũy kế</label><input type="number" min="0" max="${g.plan}" step="any" value="${g.done}" onchange="setDone('${i.id}','${g.id}',this.value)"><span class="mute">/ ${nf(g.plan)} ${esc(g.unit)}</span></div></div>`}).join('')}
+ ${role==='admin'?`<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button class="btn sm" onclick="openForm('${i.id}')">Sửa</button><button class="btn sm ghost" onclick="del('${i.id}')">Xóa</button></div>`:''}</div>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
  drawChart(items);
 }
+const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
+function setSt(iid,gid,v){const g=gs(iid,gid);g.status=v;if(v==='done')g.done=g.plan;else if(v==='todo')g.done=0;save();render()}
+function setDone(iid,gid,v){const g=gs(iid,gid);let n=parseFloat(v);if(!(n>=0))n=0;g.done=Math.min(n,g.plan);
+ if(g.done>=g.plan)g.status='done';else if(g.done>0&&(g.status==='todo'||g.status==='done'))g.status='doing';else if(g.done===0&&g.status==='doing')g.status='todo';
+ save();render()}
 function drawChart(items){
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,tc=dark?'#d6d3d1':'#475569';
  if(chart)chart.destroy();
  chart=new Chart($('ch'),{type:'bar',data:{labels:items.map(i=>i.name),datasets:[{label:'% hoàn thành',data:items.map(pct),backgroundColor:items.map(i=>pct(i)>=100?'#059669':'#9E1422'),borderRadius:8}]},
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:v=>v+'%'}},x:{ticks:{color:tc}}}}});
 }
-function openForm(id){edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',unit:'',plan:'',done:0,owner:'',due:''};
- $('dt').textContent=id?(role==='admin'?'Chỉnh sửa hạng mục':'Cập nhật tiến độ'):'Thêm hạng mục mới';
- $('fn').value=i.name;$('fu').value=i.unit;$('fp').value=i.plan;$('fd').value=i.done;$('fo').value=i.owner;$('fe').value=i.due;$('ferr').textContent='';
- ['fn','fu','fp','fo','fe'].forEach(k=>$(k).disabled=role!=='admin');$('dlg').showModal()}
+function addRow(g){g=g||{id:'',name:'',due:'',plan:1,unit:''};const d=document.createElement('div');d.className='srow';d.dataset.id=g.id;
+ d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.due||''}" aria-label="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
+function openForm(id){edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',owner:'',stages:[{id:'',name:'Tạo PR, PO',due:'',plan:1,unit:'bộ hồ sơ'},{id:'',name:'Mua hàng',due:'',plan:1,unit:'cây'},{id:'',name:'Làm mặt bằng',due:'',plan:1,unit:'m²'},{id:'',name:'Nhập cây',due:'',plan:1,unit:'cây'},{id:'',name:'Thi công',due:'',plan:1,unit:'m²'},{id:'',name:'Nghiệm thu',due:'',plan:1,unit:'biên bản'}]};
+ $('dt').textContent=id?'Chỉnh sửa hạng mục':'Thêm hạng mục mới';$('fn').value=i.name;$('fo').value=i.owner;$('fsr').innerHTML='';i.stages.forEach(addRow);$('ferr').textContent='';$('dlg').showModal()}
 $('f').addEventListener('submit',e=>{e.preventDefault();
- const plan=parseFloat($('fp').value),dn=parseFloat($('fd').value);
- if(!(plan>0)||!(dn>=0)){$('ferr').textContent='Số liệu không hợp lệ.';return}
- if(dn>plan){$('ferr').textContent='Lũy kế thực hiện không được vượt khối lượng kế hoạch.';return}
- if(edit){const i=D[cur].find(x=>x.id===edit);i.done=dn;if(role==='admin'){Object.assign(i,{name:$('fn').value.trim(),unit:$('fu').value.trim(),plan,owner:$('fo').value.trim(),due:$('fe').value})}}
- else if(role==='admin'){D[cur].push({id:Math.random().toString(36).slice(2,9),name:$('fn').value.trim(),unit:$('fu').value.trim(),plan,done:dn,owner:$('fo').value.trim(),due:$('fe').value})}
+ const rows=[...$('fsr').children];if(!rows.length){$('ferr').textContent='Cần ít nhất một bước thực hiện.';return}
+ const old=edit?D[cur].find(x=>x.id===edit):null;
+ const stages=rows.map(r=>{const [n,d,p,u]=[...r.querySelectorAll('input')].map(x=>x.value.trim());const o=old&&old.stages.find(x=>x.id===r.dataset.id);const plan=parseFloat(p)||1;
+  const done=o?Math.min(o.done,plan):0;return {id:o?o.id:uid(),name:n,due:d,plan,unit:u,done,status:o?(done>=plan?'done':o.status==='done'?'doing':o.status):'todo'}});
+ const data={name:$('fn').value.trim(),owner:$('fo').value.trim(),stages};
+ if(old)Object.assign(old,data);else D[cur].push({id:uid(),...data});
  save();$('dlg').close();render()});
 function del(id){const i=D[cur].find(x=>x.id===id);if(i&&confirm('Xóa hạng mục "'+i.name+'"?')){D[cur]=D[cur].filter(x=>x.id!==id);save();render()}}
 function resetData(){if(confirm('Khôi phục toàn bộ dữ liệu mẫu? Mọi chỉnh sửa sẽ mất.')){D=SEED();save();render()}}
 function exportXlsx(){const wb=XLSX.utils.book_new();
- P.forEach(p=>{const rows=D[p.id].map(i=>({'Hạng mục':i.name,'Đơn vị':i.unit,'Kế hoạch':i.plan,'Lũy kế':i.done,'% hoàn thành':pct(i),'Phụ trách':i.owner,'Hạn':fd(i.due),'Trạng thái':st(i)[0]}));
+ P.forEach(p=>{const rows=[];D[p.id].forEach(i=>i.stages.forEach(g=>rows.push({'Hạng mục':i.name,'Phụ trách':i.owner,'Bước thực hiện':g.name,'Deadline':fd(g.due),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Lũy kế':g.done,'% bước':sp(g),'Trạng thái':sst(g)[0],'% hạng mục':pct(i)})));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),p.name.slice(0,31).replace(/[\\\/?*\[\]:]/g,''))});
  XLSX.writeFile(wb,'tien-do-thi-cong-phu-quoc.xlsx')}
 
 load();
-(function(){const h=location.hash.slice(1);if(P.some(p=>p.id===h))cur=h;
- try{const r=sessionStorage.getItem('pq-role');if(r&&ACC[r])enter(r)}catch(e){}})();
+(function(){try{const r=sessionStorage.getItem('pq-role');if(r&&ACC[r])enter(r)}catch(e){}})();
 </script>
 </body>
 </html>
