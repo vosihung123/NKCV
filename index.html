@@ -114,11 +114,10 @@ main#app{max-width:none;margin:0 0 0 250px;padding:20px 22px 36px;gap:16px}
 /* Các bước xếp từ trên xuống theo từng hạng mục */
 #items,#ist{grid-template-columns:minmax(0,1fr)}
 .steps{display:block;margin:10px 0 8px}
-.step{display:grid;grid-template-columns:26px minmax(130px,250px) minmax(60px,1fr) 58px 100px 140px;grid-template-areas:"no nm bar pc due tag";gap:4px 10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:15px}
-.step .no{grid-area:no;width:26px;height:26px;border-radius:50%;background:var(--soft);color:#9E1422;font-weight:800;font-size:14px;display:grid;place-items:center}
-.step .nm{grid-area:nm;font-weight:600;font-size:15px}.step .bar{grid-area:bar;display:block}.step .pc2{grid-area:pc;font-weight:800;text-align:right}
-.step .due{grid-area:due;color:var(--mute)}.step .tag{grid-area:tag;justify-self:end}
-@media(max-width:900px){.step{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"no nm tag" ". bar pc" ". due due"}}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr) 58px 140px;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.step .no{width:26px;height:26px;border-radius:50%;background:var(--soft);color:#9E1422;font-weight:800;font-size:14px;display:grid;place-items:center}
+.step .nm{font-weight:600}.step .pc2{font-weight:800;text-align:right}.step .tag{justify-self:end}
+@media(max-width:700px){.step{grid-template-columns:26px minmax(0,1fr) auto}.step .pc2{display:none}}
 
 /* chống tràn khung khi chữ lớn */
 main#app,#home,#proj,#item{grid-template-columns:minmax(0,1fr)}
@@ -179,7 +178,6 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
    </div>
    <div class="stats" id="stats" style="margin-top:14px"></div>
   </div>
-  <div class="card"><div class="eyebrow">Biểu đồ tiến độ theo hạng mục</div><div class="chartwrap"><canvas id="ch"></canvas></div></div>
   <div class="card">
    <div class="row" style="margin-bottom:12px"><div class="eyebrow">Hạng mục — bấm vào thẻ để xem báo cáo chi tiết</div>
     <select id="qs" onchange="render()" style="width:auto;padding:8px 10px;font-size:16px"></select><div style="min-width:200px;flex:0 1 280px"><input id="q" placeholder="Tìm hạng mục, người phụ trách..." oninput="render()" style="padding:8px 12px;font-size:16px"></div></div>
@@ -391,12 +389,11 @@ const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7
  const list=items.filter(i=>(!q||(i.name+' '+svn(i.sup)).toLowerCase().includes(q))&&(!qsv||(qsv==='none'?!i.sup:i.sup===qsv))&&qfOK(i));
  $('items').innerHTML=list.length?list.map(i=>{const t=st(i),v=pct(i),nd=i.stages.filter(g=>g.status==='done').length;return `<button class="it ic" onclick="openItem('${i.id}')"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="font-size:17px">${esc(i.name)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
  <div class="mute" style="margin-top:4px">👷 ${i.sup?esc(svn(i.sup)):'<b style="color:var(--bad)">Chưa gán giám sát</b>'} • Hạn ${fd(endOf(i))}</div>
- <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:10px"><div class="bar ${v>=100?'done':''}" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div>
+ <div style="margin-top:8px">Hoàn thành <b>${v}%</b></div>
  <div class="mute" style="font-size:15px;margin-top:6px">${gapTxt(i)}</div><div class="steps">${i.stages.map(stepRow).join('')}</div>
  ${i.note?`<div class="mute" style="margin:2px 0 6px">📝 ${esc(i.note.slice(0,90))}${i.note.length>90?'…':''}</div>`:''}<div class="row mute" style="flex-wrap:nowrap"><span>${nd}/${i.stages.length} bước hoàn thành • ${upTxt(i)}</span><b style="color:var(--red)">Xem báo cáo →</b></div></button>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
- drawChart(items);
 }
-const stepRow=(g,k)=>{const q=sst(g),w=sp(g);return `<span class="step"><span class="no">${k+1}</span><span class="nm">${esc(g.name)}</span><span class="bar ${w>=100?'done':''}"><i style="width:${w}%"></i></span><span class="pc2">${w}%</span><span class="due">${g.due?fd(g.due):'—'}</span><span class="tag ${q[1]}">${q[0]}</span></span>`};
+const stepRow=(g,k)=>{const q=sst(g),w=sp(g);return `<span class="step"><span class="no">${k+1}</span><span class="nm">${esc(g.name)}</span><span class="pc2">${w}%</span><span class="tag ${q[1]}">${q[0]}</span></span>`};
 const qfOK=i=>qf===''||(qf==='late'?i.stages.some(late):qf==='soon'?i.stages.some(g=>g.status!=='done'&&g.due>=today()&&g.due<=addDays(today(),7)):!i.sup);
 const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
 function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;stamp(g);stamp(D[cur].find(x=>x.id===iid));if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}logAction('Đổi trạng thái bước',g.name+' → '+SL[v],cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
@@ -417,13 +414,6 @@ const logHtml=(iid,g)=>{const a=[...(g.log||[])].sort((x,y)=>y.d.localeCompare(x
 function setDone(iid,gid,v){if(!can())return;const g=gs(iid,gid);let n=parseFloat(v);if(!(n>=0))n=0;const _o=g.done;g.done=Math.min(n,g.plan);addLog(g,g.done-_o,localToday(),1);stamp(g);stamp(D[cur].find(x=>x.id===iid));
  if(g.done>=g.plan){if(g.status!=='done'||!g.completedAt)g.completedAt=localToday();g.status='done'}else{if(g.status==='done')delete g.completedAt;if(g.done>0&&(g.status==='todo'||g.status==='done'))g.status='doing';else if(g.done===0&&g.status==='doing')g.status='todo';}
  logAction('Cập nhật khối lượng',g.name+': '+nf(g.done)+'/'+nf(g.plan)+' '+g.unit,cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
-function drawChart(items){
- const dark=false,tc=dark?'#d6d3d1':'#475569';
- if(chart)chart.destroy();
- const narrow=window.innerWidth<=700;$('ch').parentNode.style.height=narrow?Math.max(240,items.length*80+40)+'px':'';
- chart=new Chart($('ch'),{type:'bar',data:{labels:items.map(i=>{if(narrow)return [...(i.name.match(/.{1,16}(\s|$)|\S+/g)||[i.name]).map(t=>t.trim()),'Hạn: '+fd(endOf(i))];const due=endOf(i),finished=i.stages.filter(g=>g.status==='done').map(g=>g.completedAt).filter(Boolean).sort().pop()||'';return [i.name,'Hạn: '+fd(due),'Xong: '+(finished?fd(finished):(pct(i)>=100?'Chưa ghi nhận':'—'))]}),datasets:[{label:'% hoàn thành',data:items.map(pct),backgroundColor:items.map(i=>pct(i)>=100?'#059669':'#9E1422'),borderRadius:8,barThickness:'flex'}]},
- options:{indexAxis:narrow?'y':'x',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const i=items[ctx.dataIndex];return ['Deadline từng bước: '+i.stages.filter(g=>g.due).map(g=>g.name+' '+fd(g.due)).join(' • '),'Ngày hoàn thành: '+(i.stages.filter(g=>g.status==='done'&&g.completedAt).map(g=>fd(g.completedAt)).join(', ')||'Chưa có dữ liệu ghi nhận') ]}}}},scales:{[narrow?'x':'y']:{min:0,max:100,ticks:{color:tc,callback:v=>v+'%'}},[narrow?'y':'x']:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});
-}
 function addRow(g){g=g||{id:'',name:'',due:'',plan:1,unit:''};const d=document.createElement('div');d.className='srow';d.dataset.id=g.id;
  d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.startDate||''}" aria-label="Ngày bắt đầu dự kiến" title="Ngày bắt đầu dự kiến"><input type="date" value="${g.due||''}" aria-label="Deadline" title="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><input type="number" min="0" step="any" placeholder="Trọng số" title="Trọng số (độ nặng của bước trong % hạng mục)" aria-label="Trọng số" value="${g.w||WMAP[g.name]||1}" style="max-width:90px"><select aria-label="Đầu mối" style="flex:1 1 140px;min-width:0;padding:7px 8px;font-size:16px;width:auto">${svOpts(g.lead)}</select><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
 function openForm(id){if(!can())return;edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',sup:'',stages:[{id:'',name:'Bản vẽ thiết kế',due:'',plan:1,unit:'bộ bản vẽ'},{id:'',name:'BOQ',due:'',plan:1,unit:'cây'},{id:'',name:'Phiếu yêu cầu',due:'',plan:1,unit:'phiếu yêu cầu'},{id:'',name:'PR',due:'',plan:1,unit:'bộ hồ sơ'},{id:'',name:'Mua hàng (PO)',due:'',plan:1,unit:'cây'},{id:'',name:'Làm mặt bằng',due:'',plan:1,unit:'m²'},{id:'',name:'Thi công cây lớn',due:'',plan:1,unit:'cây'},{id:'',name:'Thi công cây bụi',due:'',plan:1,unit:'m²'},{id:'',name:'Nghiệm thu',due:'',plan:1,unit:'biên bản'}]};
