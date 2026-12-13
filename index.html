@@ -111,6 +111,15 @@ main#app{max-width:none;margin:0 0 0 218px;padding:20px 22px 36px;gap:16px}
 @media(max-width:1000px){.project-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.dashstats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashbottom{grid-template-columns:1fr 1fr}.dashpanel:last-child{grid-column:1/-1}}
 @media(max-width:700px){.project-picker{grid-template-columns:1fr 1fr;gap:7px}.project-tile{padding:10px}.project-tile h3{font-size:11px}.project-tile .ppercent{font-size:19px}.project-picker-head strong{font-size:13px}#sideNav{width:58px;padding:10px 5px}.sidebrand{padding:8px 3px 16px;text-align:center}.sidebrand strong{font-size:11px}.sidebrand small,.sidecap,.sidebtn .stxt{display:none}.sidebtn{justify-content:center;padding:12px 4px}.sidebtn .sico{font-size:18px}header{margin-left:58px}.top{padding:0 10px}.top .t2{font-size:11px}.user{gap:4px}.user .pill{display:none}#bn{margin-left:58px}main#app{margin-left:58px;padding:12px 9px 26px}.dashstats{grid-template-columns:1fr 1fr;gap:7px}.dashcard{padding:10px}.donutbox{height:105px}.dashbottom{grid-template-columns:1fr;gap:8px}.dashpanel:last-child{grid-column:auto}.dashheading h2{font-size:17px}}
 
+/* Các bước xếp từ trên xuống theo từng hạng mục */
+#items,#ist{grid-template-columns:minmax(0,1fr)}
+.steps{display:block;margin:10px 0 8px}
+.step{display:grid;grid-template-columns:22px minmax(110px,220px) minmax(60px,1fr) 46px 78px 112px;grid-template-areas:"no nm bar pc due tag";gap:4px 10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:12px}
+.step .no{grid-area:no;width:22px;height:22px;border-radius:50%;background:var(--soft);color:#9E1422;font-weight:800;font-size:11px;display:grid;place-items:center}
+.step .nm{grid-area:nm;font-weight:600;font-size:13px}.step .bar{grid-area:bar;display:block}.step .pc2{grid-area:pc;font-weight:800;text-align:right}
+.step .due{grid-area:due;color:var(--mute)}.step .tag{grid-area:tag;justify-self:end}
+@media(max-width:900px){.step{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"no nm tag" ". bar pc" ". due due"}}
+
 /* controls */
 .attachment-area{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
 .attachment-link{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
@@ -377,10 +386,11 @@ const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7
  $('items').innerHTML=list.length?list.map(i=>{const t=st(i),v=pct(i),nd=i.stages.filter(g=>g.status==='done').length;return `<button class="it ic" onclick="openItem('${i.id}')"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="font-size:15px">${esc(i.name)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
  <div class="mute" style="margin-top:4px">👷 ${i.sup?esc(svn(i.sup)):'<b style="color:var(--bad)">Chưa gán giám sát</b>'} • Hạn ${fd(endOf(i))}</div>
  <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:10px"><div class="bar ${v>=100?'done':''}" style="flex:1"><i style="width:${v}%"></i></div><b>${v}%</b></div>
- <div class="mute" style="font-size:12px;margin-top:6px">${gapTxt(i)}</div><div class="chips">${i.stages.map(g=>`<span class="chip c-${sst(g)[1]}" title="${esc(g.name)}"></span>`).join('')}</div>
+ <div class="mute" style="font-size:12px;margin-top:6px">${gapTxt(i)}</div><div class="steps">${i.stages.map(stepRow).join('')}</div>
  ${i.note?`<div class="mute" style="margin:2px 0 6px">📝 ${esc(i.note.slice(0,90))}${i.note.length>90?'…':''}</div>`:''}<div class="row mute" style="flex-wrap:nowrap"><span>${nd}/${i.stages.length} bước hoàn thành • ${upTxt(i)}</span><b style="color:var(--red)">Xem báo cáo →</b></div></button>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
  drawChart(items);
 }
+const stepRow=(g,k)=>{const q=sst(g),w=sp(g);return `<span class="step"><span class="no">${k+1}</span><span class="nm">${esc(g.name)}</span><span class="bar ${w>=100?'done':''}"><i style="width:${w}%"></i></span><span class="pc2">${w}%</span><span class="due">${g.due?fd(g.due):'—'}</span><span class="tag ${q[1]}">${q[0]}</span></span>`};
 const qfOK=i=>qf===''||(qf==='late'?i.stages.some(late):qf==='soon'?i.stages.some(g=>g.status!=='done'&&g.due>=today()&&g.due<=addDays(today(),7)):!i.sup);
 const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
 function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;stamp(g);stamp(D[cur].find(x=>x.id===iid));if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}logAction('Đổi trạng thái bước',g.name+' → '+SL[v],cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
@@ -468,8 +478,9 @@ function renderItem(){const i=D[cur].find(x=>x.id===curItem),p=P.find(x=>x.id===
  renderIssues(i);$('inote').value=i.note||'';$('inote').readOnly=!can();$('inote').placeholder=can()?'Ghi chú tình hình, khó khăn, đề xuất...':'(Chưa có ghi chú)';
  const dark=false,tc=dark?'#d6d3d1':'#475569',col={'t-ok':'#059669','t-late':'#dc2626','t-run':'#d97706','t-gray':'#9ca3af'};
  if(chart2)chart2.destroy();
- chart2=new Chart($('ch2'),{type:'bar',data:{labels:i.stages.map(chartStageLabel),datasets:[{label:'% hoàn thành',data:i.stages.map(sp),backgroundColor:i.stages.map(g=>col[sst(g)[1]]),borderRadius:8,barThickness:'flex'}]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const g=i.stages[ctx.dataIndex];return ['Deadline: '+fd(g.due),'Ngày hoàn thành: '+(g.completedAt?fd(g.completedAt):'Chưa ghi nhận')]}}}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:x=>x+'%'}},x:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});}
+ $('ch2').parentNode.style.height=Math.max(240,i.stages.length*56+40)+'px';
+ chart2=new Chart($('ch2'),{type:'bar',data:{labels:i.stages.map(chartStageLabel),datasets:[{label:'% hoàn thành',data:i.stages.map(sp),backgroundColor:i.stages.map(g=>col[sst(g)[1]]),borderRadius:6,barThickness:'flex'}]},
+ options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const g=i.stages[ctx.dataIndex];return ['Deadline: '+fd(g.due),'Ngày hoàn thành: '+(g.completedAt?fd(g.completedAt):'Chưa ghi nhận')]}}}},scales:{x:{min:0,max:100,ticks:{color:tc,callback:x=>x+'%'}},y:{ticks:{color:tc,autoSkip:false}}}}});}
 function del(id){if(!can())return;const i=D[cur].find(x=>x.id===id);if(i&&confirm('Xóa hạng mục "'+i.name+'"?')){D[cur]=D[cur].filter(x=>x.id!==id);logAction('Xóa hạng mục',i.name,cur);save();if(curItem)go(cur);else render()}}
 
 function addAttachment(iid,gid){
