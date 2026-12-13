@@ -251,7 +251,7 @@ const SL={todo:'Chưa bắt đầu',doing:'Đang thực hiện',done:'Hoàn thà
 const uid=()=>Math.random().toString(36).slice(2,9);
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 // M(tên, phụ trách, số cây, diện tích m², hạn cuối, tỷ lệ hoàn thành từng bước)
-const M=(n,o,t,a,end,f0)=>{const f=[1,...f0],T=[['Bản vẽ thiết kế','bộ bản vẽ',1],['BOQ','cây',t],['Phiếu yêu cầu','phiếu yêu cầu',1],['PR','bộ hồ sơ',1],['Mua hàng (PO)','cây',t],['Làm mặt bằng','m²',a],['Thi công cây lớn','cây',t],['Thi công cây bụi','m²',a],['Nghiệm thu','biên bản',1]];
+const M=(n,o,t,a,end,f0)=>{const f=[1,...f0],T=[['Bản vẽ thiết kế','bộ bản vẽ',1],['BOQ','cây',t],['Phiếu yêu cầu','phiếu yêu cầu',1],['PR','bộ hồ sơ',1],['Mua hàng (PO)','cây',t],['Làm mặt bằng','m²',a],['Thi công cây lớn','Cây',t],['Thi công cây bụi','m²',a],['Nghiệm thu','biên bản',1]];
  return {id:uid(),name:n,owner:o,stages:T.map((x,k)=>{const d=Math.round(x[2]*(f[k]||0));return {id:uid(),name:x[0],unit:x[1],plan:x[2],done:d,due:addDays(end,-(8-k)*30),status:d>=x[2]?'done':d>0?'doing':'todo'}})}};
 const SEED0=()=>({
  apec:[M('Cảnh quan khu A','Nguyễn Văn An',800,12000,'2027-03-30',[1,1,1,.8,.45,0]),M('Cảnh quan trục chính','Trần Thị Bình',650,9500,'2027-06-30',[1,1,.6,.2,0,0]),M('Công viên trung tâm','Lê Hoàng Cường',950,20000,'2027-09-15',[1,.7,0,0,0,0]),M('Chiếu sáng cảnh quan','Phạm Quốc Dũng',120,3000,'2026-11-30',[1,1,1,1,1,1])],
@@ -265,7 +265,7 @@ function SEED(){const d=SEED0(),m={},pr=uid(),bu=uid();SV=[];PS={};
  d.apec[0].note='Đang ưu tiên nhập đợt cuối, chờ vườn ươm giao đủ cây.';d.apec[0].stages[4].note='Đã nhập 640/800 cây, phần còn lại dự kiến về cuối tháng.';return d}
 const $=id=>document.getElementById(id);
 const DEF_ITEMS=['Cảnh quan khu A','Cảnh quan trục chính','Công viên trung tâm','Chiếu sáng cảnh quan'];
-const STEPS=[['Bản vẽ thiết kế','bộ bản vẽ'],['BOQ','cây'],['Phiếu yêu cầu','phiếu yêu cầu'],['PR','bộ hồ sơ'],['Mua hàng (PO)','cây'],['Làm mặt bằng','m²'],['Thi công cây lớn','cây'],['Thi công cây bụi','m²'],['Nghiệm thu','biên bản']];
+const STEPS=[['Bản vẽ thiết kế','bộ bản vẽ'],['BOQ','cây'],['Phiếu yêu cầu','phiếu yêu cầu'],['PR','bộ hồ sơ'],['Mua hàng (PO)','cây'],['Làm mặt bằng','m²'],['Thi công cây lớn','Cây'],['Thi công cây bụi','m²'],['Nghiệm thu','biên bản']];
 const newStages=()=>STEPS.map(([name,unit])=>({id:uid(),name,unit,plan:1,done:0,due:'',status:'todo',lead:'',note:''}));
 function setProjects(list){if(Array.isArray(list)&&list.length)P.splice(0,P.length,...list)}
 function initProjects(){P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]})}
@@ -286,10 +286,15 @@ function saveProj(e){e.preventDefault();if(!can())return;
  if(editP){const p=P.find(x=>x.id===editP),old=p.name;p.name=name;p.desc=desc;logAction('Sửa thông tin dự án',old+' → '+name,p.id);save();$('dlgP').close();navRender();refresh();return}
  const id='p'+uid(),names=$('pjI').value.split('\n').map(x=>x.trim()).filter(Boolean);
  P.push({id,ic:'🏗️',name,desc});PS[id]=[];
- D[id]=names.map(n=>({id:uid(),name:n,sup:'',note:'',stages:newStages()}));
+ D[id]=names.map(n=>({id:uid(),name:n,sup:'',note:'',bui:1,stages:newStages()}));
  logAction('Thêm dự án',name+' ('+names.length+' hạng mục)',id);save();$('dlgP').close();go(id)}
 const sheetName=(wb,n)=>{const base=n.replace(/[\\\/?*\[\]:]/g,'').slice(0,28)||'Du an';let s=base,k=2;while(wb.SheetNames.some(x=>x.toLowerCase()===s.toLowerCase()))s=base+' '+k++;return s};
-function ensureTrackingStages(){P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})))}
+function ensureTrackingStages(){P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
+ P.forEach(p=>(D[p.id]||[]).forEach(addShrubStage))}
+function addShrubStage(i){
+ if(i.bui)return;i.bui=1;const a=i.stages||[],k=a.findIndex(g=>g.name==='Thi công cây lớn');
+ if(k>=0&&!a.some(g=>g.name==='Thi công cây bụi'))a.splice(k+1,0,{id:i.id+'_bui',name:'Thi công cây bụi',unit:'m²',plan:1,done:0,due:'',status:'todo',lead:i.sup||'',note:''});
+ a.forEach(g=>{if(g.name==='Thi công cây lớn')g.unit='Cây';if(g.name==='Thi công cây bụi')g.unit='m²'})}
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);setProjects(o.P);D=o.D;SV=o.SV;PS=o.PS;AUDIT=Array.isArray(o.AUDIT)?o.AUDIT:[]}else D=SEED()}catch(e){D=SEED();AUDIT=[]}
  ensureTrackingStages();P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]})}
 const last={};let db=null,dbReady=false,dbRef=null;
@@ -449,14 +454,14 @@ function setDone(iid,gid,v){if(!can())return;const g=gs(iid,gid);let n=parseFloa
  logAction('Cập nhật khối lượng',g.name+': '+nf(g.done)+'/'+nf(g.plan)+' '+g.unit,cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
 function addRow(g){g=g||{id:'',name:'',due:'',plan:1,unit:''};const d=document.createElement('div');d.className='srow';d.dataset.id=g.id;
  d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.startDate||''}" aria-label="Ngày bắt đầu dự kiến" title="Ngày bắt đầu dự kiến"><input type="date" value="${g.due||''}" aria-label="Deadline" title="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><input type="number" min="0" step="any" placeholder="Trọng số" title="Trọng số (độ nặng của bước trong % hạng mục)" aria-label="Trọng số" value="${g.w||WMAP[g.name]||1}" style="max-width:90px"><select aria-label="Đầu mối" style="flex:1 1 140px;min-width:0;padding:7px 8px;font-size:15px;width:auto">${svOpts(g.lead)}</select><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
-function openForm(id){if(!can())return;edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',sup:'',stages:[{id:'',name:'Bản vẽ thiết kế',due:'',plan:1,unit:'bộ bản vẽ'},{id:'',name:'BOQ',due:'',plan:1,unit:'cây'},{id:'',name:'Phiếu yêu cầu',due:'',plan:1,unit:'phiếu yêu cầu'},{id:'',name:'PR',due:'',plan:1,unit:'bộ hồ sơ'},{id:'',name:'Mua hàng (PO)',due:'',plan:1,unit:'cây'},{id:'',name:'Làm mặt bằng',due:'',plan:1,unit:'m²'},{id:'',name:'Thi công cây lớn',due:'',plan:1,unit:'cây'},{id:'',name:'Thi công cây bụi',due:'',plan:1,unit:'m²'},{id:'',name:'Nghiệm thu',due:'',plan:1,unit:'biên bản'}]};
+function openForm(id){if(!can())return;edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',sup:'',stages:[{id:'',name:'Bản vẽ thiết kế',due:'',plan:1,unit:'bộ bản vẽ'},{id:'',name:'BOQ',due:'',plan:1,unit:'cây'},{id:'',name:'Phiếu yêu cầu',due:'',plan:1,unit:'phiếu yêu cầu'},{id:'',name:'PR',due:'',plan:1,unit:'bộ hồ sơ'},{id:'',name:'Mua hàng (PO)',due:'',plan:1,unit:'cây'},{id:'',name:'Làm mặt bằng',due:'',plan:1,unit:'m²'},{id:'',name:'Thi công cây lớn',due:'',plan:1,unit:'Cây'},{id:'',name:'Thi công cây bụi',due:'',plan:1,unit:'m²'},{id:'',name:'Nghiệm thu',due:'',plan:1,unit:'biên bản'}]};
  $('dt').textContent=id?'Chỉnh sửa hạng mục':'Thêm hạng mục mới';$('fn').value=i.name;$('fo').innerHTML=svOpts(i.sup);$('fsr').innerHTML='';i.stages.forEach(addRow);$('ferr').textContent='';$('dlg').showModal()}
 $('f').addEventListener('submit',e=>{e.preventDefault();
  const rows=[...$('fsr').children];if(!rows.length){$('ferr').textContent='Cần ít nhất một bước thực hiện.';return}
  const old=edit?D[cur].find(x=>x.id===edit):null;
  const stages=rows.map(r=>{const [n,startDate,d,p,u,w]=[...r.querySelectorAll('input')].map(x=>x.value.trim());const o=old&&old.stages.find(x=>x.id===r.dataset.id);const plan=parseFloat(p)||1;
   const done=o?Math.min(o.done,plan):0;return {id:o?o.id:uid(),name:n,startDate,due:d,plan,unit:u,lead:r.querySelector('select').value,note:o?o.note||'':'',done,status:o?(done>=plan?'done':o.status==='done'?'doing':o.status):'todo',completedAt:o?o.completedAt||'':'',w:parseFloat(w)||0,attachments:o?o.attachments:undefined,log:o?o.log:undefined,upAt:o?o.upAt:undefined,upBy:o?o.upBy:undefined}});
- const data={name:$('fn').value.trim(),sup:$('fo').value,stages};
+ const data={name:$('fn').value.trim(),sup:$('fo').value,stages,bui:1};
  if(old){Object.assign(old,data);stamp(old)}else{const ni={id:uid(),...data};stamp(ni);D[cur].push(ni)}
  if(data.sup&&!PS[cur].includes(data.sup))PS[cur].push(data.sup);logAction(old?'Chỉnh sửa hạng mục':'Thêm hạng mục',data.name,cur);save();$('dlg').close();refresh()});
 const svn=id=>(SV.find(x=>x.id===id)||{}).name||'';
