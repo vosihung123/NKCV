@@ -283,6 +283,8 @@ const st=i=>pct(i)>=100?['Hoàn thành','t-ok']:i.stages.some(late)?['Quá hạn
 const endOf=i=>i.stages.map(g=>g.due).filter(Boolean).sort().pop()||'';
 const avg=a=>a.length?Math.round(a.reduce((s,i)=>s+pct(i),0)/a.length*10)/10:0;
 const fd=s=>s?s.split('-').reverse().join('/'):'—';
+const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const chartStageLabel=g=>[g.name,'Hạn: '+fd(g.due),'Xong: '+(g.completedAt?fd(g.completedAt):'—')];
 const nf=n=>Number(n).toLocaleString('vi-VN');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -345,15 +347,15 @@ function render(){
  drawChart(items);
 }
 const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
-function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid);g.status=v;if(v==='done')g.done=g.plan;else if(v==='todo')g.done=0;save();refresh()}
+function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}save();refresh()}
 function setDone(iid,gid,v){if(!can())return;const g=gs(iid,gid);let n=parseFloat(v);if(!(n>=0))n=0;g.done=Math.min(n,g.plan);
- if(g.done>=g.plan)g.status='done';else if(g.done>0&&(g.status==='todo'||g.status==='done'))g.status='doing';else if(g.done===0&&g.status==='doing')g.status='todo';
+ if(g.done>=g.plan){if(g.status!=='done'||!g.completedAt)g.completedAt=localToday();g.status='done'}else{if(g.status==='done')delete g.completedAt;if(g.done>0&&(g.status==='todo'||g.status==='done'))g.status='doing';else if(g.done===0&&g.status==='doing')g.status='todo';}
  save();refresh()}
 function drawChart(items){
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,tc=dark?'#d6d3d1':'#475569';
  if(chart)chart.destroy();
- chart=new Chart($('ch'),{type:'bar',data:{labels:items.map(i=>i.name),datasets:[{label:'% hoàn thành',data:items.map(pct),backgroundColor:items.map(i=>pct(i)>=100?'#059669':'#9E1422'),borderRadius:8}]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:v=>v+'%'}},x:{ticks:{color:tc}}}}});
+ chart=new Chart($('ch'),{type:'bar',data:{labels:items.map(i=>{const due=endOf(i),finished=i.stages.filter(g=>g.status==='done').map(g=>g.completedAt).filter(Boolean).sort().pop()||'';return [i.name,'Hạn: '+fd(due),'Xong: '+(finished?fd(finished):(pct(i)>=100?'Chưa ghi nhận':'—'))]}),datasets:[{label:'% hoàn thành',data:items.map(pct),backgroundColor:items.map(i=>pct(i)>=100?'#059669':'#9E1422'),borderRadius:8,barThickness:'flex'}]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const i=items[ctx.dataIndex];return ['Deadline từng bước: '+i.stages.filter(g=>g.due).map(g=>g.name+' '+fd(g.due)).join(' • '),'Ngày hoàn thành: '+(i.stages.filter(g=>g.status==='done'&&g.completedAt).map(g=>fd(g.completedAt)).join(', ')||'Chưa có dữ liệu ghi nhận') ]}}}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:v=>v+'%'}},x:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});
 }
 function addRow(g){g=g||{id:'',name:'',due:'',plan:1,unit:''};const d=document.createElement('div');d.className='srow';d.dataset.id=g.id;
  d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.due||''}" aria-label="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><select aria-label="Đầu mối" style="flex:1 1 140px;min-width:0;padding:7px 8px;font-size:14px;width:auto">${svOpts(g.lead)}</select><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
@@ -399,7 +401,7 @@ function renderItem(){const i=D[cur].find(x=>x.id===curItem),p=P.find(x=>x.id===
  $('istats').innerHTML=[['Tổng số bước',n],['Bước hoàn thành',nd+'/'+n],['Bước quá hạn',nl],['Ngày đến deadline kế tiếp',nx?dleft(nx.due):'—']].map(x=>`<div class="stat"><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
  $('ist').innerHTML=i.stages.map((g,k)=>{const q=sst(g),w=sp(g),dl=g.due?dleft(g.due):null;return `<div class="it"><div class="row" style="flex-wrap:nowrap"><b>${k+1}. ${esc(g.name)}</b><span class="tag ${q[1]}">${q[0]}</span></div>
  <div class="row" style="flex-wrap:nowrap;gap:8px;margin:8px 0"><div class="bar ${w>=100?'done':''}" style="flex:1"><i style="width:${w}%"></i></div><b style="font-size:12px">${w}%</b></div>
- <div class="mute">Deadline: <b>${fd(g.due)}</b>${dl===null||g.status==='done'?'':dl<0?` • <b style="color:var(--bad)">quá ${-dl} ngày</b>`:` • còn ${dl} ngày`}<br>Kế hoạch: ${nf(g.plan)} ${esc(g.unit)} • Còn thiếu: <b>${nf(g.plan-g.done)} ${esc(g.unit)}</b></div>
+ <div class="mute">Deadline: <b>${fd(g.due)}</b> • Ngày hoàn thành: <b>${g.completedAt?fd(g.completedAt):'Chưa ghi nhận'}</b>${dl===null||g.status==='done'?'':dl<0?` • <b style="color:var(--bad)">quá ${-dl} ngày</b>`:` • còn ${dl} ngày`}<br>Kế hoạch: ${nf(g.plan)} ${esc(g.unit)} • Còn thiếu: <b>${nf(g.plan-g.done)} ${esc(g.unit)}</b></div>
  <div class="mute" style="margin-top:6px">👤 Đầu mối: ${can()?`<select aria-label="Đầu mối" onchange="setLead('${i.id}','${g.id}',this.value)" style="width:auto;max-width:200px;padding:3px 6px;font-size:12px;border-radius:8px">${svOpts(g.lead)}</select>`:(g.lead?`<b>${esc(svn(g.lead))}</b>`:'<b style="color:var(--bad)">Chưa có đầu mối</b>')}</div>
  ${can()?`<div class="sg" style="border:0;padding-bottom:0"><div class="ctl"><select aria-label="Trạng thái" onchange="setSt('${i.id}','${g.id}',this.value)">${Object.entries(SL).map(([c,m])=>`<option value="${c}" ${c===g.status?'selected':''}>${m}</option>`).join('')}</select>
  <label style="margin:0;text-transform:none">Lũy kế</label><input type="number" min="0" max="${g.plan}" step="any" value="${g.done}" onchange="setDone('${i.id}','${g.id}',this.value)"><span class="mute">/ ${nf(g.plan)} ${esc(g.unit)}</span></div></div>
@@ -407,8 +409,8 @@ function renderItem(){const i=D[cur].find(x=>x.id===curItem),p=P.find(x=>x.id===
  $('inote').value=i.note||'';$('inote').readOnly=!can();$('inote').placeholder=can()?'Ghi chú tình hình, khó khăn, đề xuất...':'(Chưa có ghi chú)';
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,tc=dark?'#d6d3d1':'#475569',col={'t-ok':'#059669','t-late':'#dc2626','t-run':'#d97706','t-gray':'#9ca3af'};
  if(chart2)chart2.destroy();
- chart2=new Chart($('ch2'),{type:'bar',data:{labels:i.stages.map(g=>g.name),datasets:[{label:'% hoàn thành',data:i.stages.map(sp),backgroundColor:i.stages.map(g=>col[sst(g)[1]]),borderRadius:8}]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:x=>x+'%'}},x:{ticks:{color:tc}}}}});}
+ chart2=new Chart($('ch2'),{type:'bar',data:{labels:i.stages.map(chartStageLabel),datasets:[{label:'% hoàn thành',data:i.stages.map(sp),backgroundColor:i.stages.map(g=>col[sst(g)[1]]),borderRadius:8,barThickness:'flex'}]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const g=i.stages[ctx.dataIndex];return ['Deadline: '+fd(g.due),'Ngày hoàn thành: '+(g.completedAt?fd(g.completedAt):'Chưa ghi nhận')]}}}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:x=>x+'%'}},x:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});}
 function del(id){if(!can())return;const i=D[cur].find(x=>x.id===id);if(i&&confirm('Xóa hạng mục "'+i.name+'"?')){D[cur]=D[cur].filter(x=>x.id!==id);save();if(curItem)go(cur);else render()}}
 function resetData(){if(!can())return;if(confirm('Khôi phục toàn bộ dữ liệu mẫu? Mọi chỉnh sửa sẽ mất.')){D=SEED();save();render()}}
 function exportXlsx(){const wb=XLSX.utils.book_new();
