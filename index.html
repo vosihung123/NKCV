@@ -113,11 +113,9 @@ main#app{max-width:none;margin:0 0 0 250px;padding:20px 22px 36px;gap:16px}
 
 /* Các bước xếp từ trên xuống theo từng hạng mục */
 #items,#ist{grid-template-columns:minmax(0,1fr)}
-.steps{display:block;margin:10px 0 8px}
-.step{display:grid;grid-template-columns:26px minmax(0,1fr) 58px 140px;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
-.step .no{width:26px;height:26px;border-radius:50%;background:var(--soft);color:#9E1422;font-weight:800;font-size:14px;display:grid;place-items:center}
-.step .nm{font-weight:600}.step .pc2{font-weight:800;text-align:right}.step .tag{justify-self:end}
-@media(max-width:700px){.step{grid-template-columns:26px minmax(0,1fr) auto}.step .pc2{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.kp{display:block;background:var(--soft);border-radius:10px;padding:8px 10px}.kp b{display:block;font-size:20px;color:#9E1422}.kp small{font-size:13px;color:var(--mute)}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 
 /* chống tràn khung khi chữ lớn */
 main#app,#home,#proj,#item{grid-template-columns:minmax(0,1fr)}
@@ -389,11 +387,9 @@ const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7
  const list=items.filter(i=>(!q||(i.name+' '+svn(i.sup)).toLowerCase().includes(q))&&(!qsv||(qsv==='none'?!i.sup:i.sup===qsv))&&qfOK(i));
  $('items').innerHTML=list.length?list.map(i=>{const t=st(i),v=pct(i),nd=i.stages.filter(g=>g.status==='done').length;return `<button class="it ic" onclick="openItem('${i.id}')"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="font-size:17px">${esc(i.name)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
  <div class="mute" style="margin-top:4px">👷 ${i.sup?esc(svn(i.sup)):'<b style="color:var(--bad)">Chưa gán giám sát</b>'} • Hạn ${fd(endOf(i))}</div>
- <div style="margin-top:8px">Hoàn thành <b>${v}%</b></div>
- <div class="mute" style="font-size:15px;margin-top:6px">${gapTxt(i)}</div><div class="steps">${i.stages.map(stepRow).join('')}</div>
- ${i.note?`<div class="mute" style="margin:2px 0 6px">📝 ${esc(i.note.slice(0,90))}${i.note.length>90?'…':''}</div>`:''}<div class="row mute" style="flex-wrap:nowrap"><span>${nd}/${i.stages.length} bước hoàn thành • ${upTxt(i)}</span><b style="color:var(--red)">Xem báo cáo →</b></div></button>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
+ <span class="kpis">${[['Thực tế',v+'%'],['Kế hoạch',plpct(i)+'%'],['Bước xong',nd+'/'+i.stages.length],['Bước quá hạn',i.stages.filter(late).length]].map(x=>`<span class="kp"><b>${x[1]}</b><small>${x[0]}</small></span>`).join('')}</span>
+ <div class="row mute" style="flex-wrap:nowrap"><span>${upTxt(i)}</span><b style="color:var(--red)">Xem báo cáo →</b></div></button>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
 }
-const stepRow=(g,k)=>{const q=sst(g),w=sp(g);return `<span class="step"><span class="no">${k+1}</span><span class="nm">${esc(g.name)}</span><span class="pc2">${w}%</span><span class="tag ${q[1]}">${q[0]}</span></span>`};
 const qfOK=i=>qf===''||(qf==='late'?i.stages.some(late):qf==='soon'?i.stages.some(g=>g.status!=='done'&&g.due>=today()&&g.due<=addDays(today(),7)):!i.sup);
 const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
 function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;stamp(g);stamp(D[cur].find(x=>x.id===iid));if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}logAction('Đổi trạng thái bước',g.name+' → '+SL[v],cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
