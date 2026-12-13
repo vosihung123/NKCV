@@ -149,7 +149,7 @@ textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--
    <div class="row" style="margin-bottom:12px"><div class="eyebrow">Hạng mục — bấm vào thẻ để xem báo cáo chi tiết</div>
     <select id="qs" onchange="render()" style="width:auto;padding:8px 10px;font-size:14px"></select><div style="min-width:200px;flex:0 1 280px"><input id="q" placeholder="Tìm hạng mục, người phụ trách..." oninput="render()" style="padding:8px 12px;font-size:14px"></div></div>
    <div class="items" id="items"></div>
-   <p class="mute">Dữ liệu được đồng bộ trực tuyến qua Firebase Realtime Database.</p>
+   <p class="mute">Dữ liệu hiển thị là dữ liệu mẫu để minh họa; Admin có thể chỉnh sửa. Dữ liệu lưu trên trình duyệt này.</p>
   </div>
  </section>
  <section id="item" class="hide" style="display:grid;gap:16px">
@@ -189,6 +189,7 @@ const P=[
 const SL={todo:'Chưa bắt đầu',doing:'Đang thực hiện',done:'Hoàn thành',hold:'Tạm dừng'};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+// M(tên, phụ trách, số cây, diện tích m², hạn cuối, tỷ lệ hoàn thành từng bước)
 const M=(n,o,t,a,end,f0)=>{const f=[1,...f0],T=[['Viết PYC','phiếu yêu cầu',1],['Lập PR, PO','bộ hồ sơ',1],['Mua hàng','cây',t],['Làm mặt bằng','m²',a],['Nhập cây','cây',t],['Thi công','m²',a],['Nghiệm thu','biên bản',1]];
  return {id:uid(),name:n,owner:o,stages:T.map((x,k)=>{const d=Math.round(x[2]*f[k]);return {id:uid(),name:x[0],unit:x[1],plan:x[2],done:d,due:addDays(end,-(6-k)*30),status:d>=x[2]?'done':d>0?'doing':'todo'}})}};
 const SEED0=()=>({
@@ -203,28 +204,32 @@ function SEED(){const d=SEED0(),m={},pr=uid(),bu=uid();SV=[];PS={};
  d.apec[0].note='Đang ưu tiên nhập đợt cuối, chờ vườn ươm giao đủ cây.';d.apec[0].stages[4].note='Đã nhập 640/800 cây, phần còn lại dự kiến về cuối tháng.';return d}
 const $=id=>document.getElementById(id);
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);D=o.D;SV=o.SV;PS=o.PS}else D=SEED()}catch(e){D=SEED()}}
-
-firebase.initializeApp({
-  databaseURL: "https://qltd-c6879-default-rtdb.asia-southeast1.firebasedatabase.app"
-});
-const rtdb = firebase.database().ref('pq');
-
-const last={};let dbReady=false;
+const last={};let db=null,dbReady=false,dbRef=null;
+const FIREBASE_CONFIG={databaseURL:'https://qltd-c6879-default-rtdb.asia-southeast1.firebasedatabase.app'};
 function docsNow(){const o={sv:{list:SV},ps:{map:PS}};P.forEach(p=>o['p_'+p.id]={items:D[p.id]});return o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({D,SV,PS}))}catch(e){}
- if(!dbReady)return;Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
-  rtdb.child(id).set(d).catch(e=>{delete last[id];banner('Không ghi được dữ liệu Firebase ('+(e&&e.code||'lỗi')+'). Hãy kiểm tra tab Luật lệ (Rules).')})})}
+ if(!db||!dbReady)return;
+ Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
+  db.ref('pq/'+id).set(d).catch(e=>{delete last[id];banner('Không ghi được Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra quyền Realtime Database Rules.')})})}
 function banner(t){$('bn').textContent=t;$('bn').classList.toggle('hide',!t)}
-function applyData(val){let ch=false;Object.entries(val||{}).forEach(([id,d])=>{if(!d)return;const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;ch=true;
+function applySnap(value){if(!value)return;let ch=false;
+ Object.entries(value).forEach(([id,d])=>{if(!d)return;const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;ch=true;
   if(id==='sv')SV=d.list||[];else if(id==='ps')PS=d.map||{};else if(id.startsWith('p_'))D[id.slice(2)]=d.items||[]});
  P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]});
  if(ch&&role){curItem&&!(D[cur]||[]).some(x=>x.id===curItem)?route():cur?refresh():home()}}
-function initDb(){
- rtdb.on('value',snap=>{dbReady=true;const val=snap.val();
-  if(!val)banner(can()?'Chưa có dữ liệu trên Firebase. Bấm vào 1 dự án → "Khôi phục dữ liệu mẫu" để đẩy dữ liệu lên.':'Chưa có dữ liệu chung. Hãy nhờ Admin khởi tạo.');
-  else{banner('');applyData(val)}
- },e=>banner('Mất kết nối Firebase ('+(e&&e.code||'lỗi')+').'))}
-
+async function initDb(){
+ try{
+  if(!window.firebase){throw new Error('Không tải được Firebase SDK')}
+  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.database();dbRef=db.ref('pq');banner('Đang kết nối Firebase...');
+  dbRef.on('value',snap=>{
+   dbReady=true;
+   if(!snap.exists()){
+    banner(can()?'Firebase chưa có dữ liệu. Bấm "Khôi phục dữ liệu mẫu" để khởi tạo.':'Firebase chưa có dữ liệu. Hãy nhờ Admin khởi tạo.');
+   }else{banner('');applySnap(snap.val())}
+  },e=>{dbReady=false;banner('Lỗi kết nối Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra Realtime Database Rules.')});
+ }catch(e){db=null;banner('Không khởi tạo được Firebase: '+(e.message||e))}
+}
 const sp=g=>g.plan>0?Math.min(100,Math.round(g.done/g.plan*1000)/10):0;
 const pct=i=>i.stages.length?Math.round(i.stages.reduce((s,g)=>s+sp(g),0)/i.stages.length*10)/10:0;
 const today=()=>new Date().toISOString().slice(0,10);
@@ -337,7 +342,7 @@ function del(id){if(!can())return;const i=D[cur].find(x=>x.id===id);if(i&&confir
 function resetData(){if(!can())return;if(confirm('Khôi phục toàn bộ dữ liệu mẫu? Mọi chỉnh sửa sẽ mất.')){D=SEED();save();render()}}
 function exportXlsx(){const wb=XLSX.utils.book_new();
  P.forEach(p=>{const rows=[];D[p.id].forEach(i=>i.stages.forEach(g=>rows.push({'Hạng mục':i.name,'Giám sát phụ trách':svn(i.sup),'Bước thực hiện':g.name,'Đầu mối':svn(g.lead),'Deadline':fd(g.due),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Lũy kế':g.done,'% bước':sp(g),'Trạng thái':sst(g)[0],'% hạng mục':pct(i),'Ghi chú bước':g.note||'','Ghi chú hạng mục':i.note||''})));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),p.name.slice(0,31).replace(/[\\/?*\[\]:]/g,''))});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),p.name.slice(0,31).replace(/[\\\/?*\[\]:]/g,''))});
  XLSX.writeFile(wb,'tien-do-thi-cong-phu-quoc.xlsx')}
 
 load();initDb();
