@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tiến độ thi công PLG</title>
-<meta name="claude:search" content="Web theo dõi tiến độ thi công PLG với 4 thẻ dự án: Apec, đường DT975, đường LRT và sân bay. Có đăng nhập hai nhóm Quản lý và Admin, biểu đồ % hoàn thành, bảng hạng mục và xuất Excel. Giao diện đỏ đô và vàng kim theo mẫu SGC Fleet.">
+<meta name="claude:search" content="Web theo dõi tiến độ thi công PLG với 4 thẻ dự án: Apec, đường DT975, đường LRT và sân bay. Có đăng nhập hai nhóm Quản lý và Admin, biểu đồ % hoàn thành, bảng hạng mục và xuất Excel. Giao diện đỏ đô và vàng kim theo mẫu  Fleet.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -106,13 +106,40 @@ header{margin-left:218px;top:0}.top{height:60px;background:#fff;color:#26343a;pa
 #bn{margin-left:218px}
 main#app{max-width:none;margin:0 0 0 218px;padding:20px 22px 36px;gap:16px}
 #home{gap:15px!important}.dashheading{display:flex;align-items:center;justify-content:space-between;gap:12px}.dashheading h2{font-size:21px;color:#263a42}.dashheading .mute{margin-top:3px}
-.dashstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.dashcard{background:#fff;border:1px solid #e3e9ec;border-radius:9px;box-shadow:0 2px 7px #16323b0a;padding:13px 14px;min-width:0}.dashcardhead{display:flex;justify-content:space-between;align-items:center;color:#53656d;font-weight:700;font-size:12px;margin-bottom:8px}.dashcardhead span:last-child{font-size:18px}.dashvalue{font-size:23px;font-weight:800;color:#243b44}.dashsub{font-size:10px;color:#89969c}.donutbox{height:132px;position:relative;margin-top:2px}.dashlegend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10px;color:#73818a;margin-top:7px}.dashlegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.dashstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.project-dashboard-card{appearance:none;text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit;transition:transform .16s,border-color .16s,box-shadow .16s}.project-dashboard-card:hover{transform:translateY(-2px);border-color:#1596b5;box-shadow:0 8px 18px #07586a18}.project-card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;border-top:1px solid #edf0f2;margin-top:9px;padding-top:8px;font-size:9px;color:#839198}.project-card-foot b{color:#43565e}.project-card-foot .open-project{margin-left:auto;color:#08718a;font-weight:800}.project-alert{margin-top:7px;color:#b45309;background:#fff4e8;border-radius:5px;padding:5px 7px;font-size:9px;font-weight:700}.dashcard{background:#fff;border:1px solid #e3e9ec;border-radius:9px;box-shadow:0 2px 7px #16323b0a;padding:13px 14px;min-width:0}.dashcardhead{display:flex;justify-content:space-between;align-items:center;color:#53656d;font-weight:700;font-size:12px;margin-bottom:8px}.dashcardhead span:last-child{font-size:18px}.dashvalue{font-size:23px;font-weight:800;color:#243b44}.dashsub{font-size:10px;color:#89969c}.donutbox{height:132px;position:relative;margin-top:2px}.dashlegend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10px;color:#73818a;margin-top:7px}.dashlegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
 .project-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 -5px}.project-picker-head strong{display:block;color:#263a42;font-size:14px}.project-picker-head span{display:block;color:#84939a;font-size:11px;margin-top:3px}.project-picker-head .project-count{font-size:10px;font-weight:800;letter-spacing:.1em;color:#08718a;background:#e8f4f6;border-radius:20px;padding:6px 10px;white-space:nowrap}.project-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.project-tile{appearance:none;text-align:left;cursor:pointer;background:#fff;border:1px solid #dfe8eb;border-radius:11px;padding:14px;min-width:0;box-shadow:0 2px 7px #16323b0a;transition:.18s;position:relative;overflow:hidden;color:#263a42}.project-tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#1596b5}.project-tile:hover{transform:translateY(-2px);border-color:#1596b5;box-shadow:0 8px 18px #07586a18}.project-tile .ptop{display:flex;align-items:center;justify-content:space-between;gap:8px}.project-tile .picon{width:34px;height:34px;border-radius:9px;background:#eaf4f6;display:grid;place-items:center;font-size:17px}.project-tile .pstatus{font-size:9px;font-weight:800;border-radius:20px;padding:4px 7px;background:#e8f5ef;color:#08784f;white-space:nowrap}.project-tile .pstatus.warn{background:#fff1e5;color:#b45309}.project-tile h3{font-size:12px;margin:10px 0 3px;line-height:1.4}.project-tile .pmeta{font-size:10px;color:#85939a}.project-tile .ppercent{font-size:22px;font-weight:800;color:#08718a;margin-top:9px}.project-tile .pbar{height:6px;border-radius:8px;background:#edf1f3;overflow:hidden;margin:5px 0 8px}.project-tile .pbar i{display:block;height:100%;background:linear-gradient(90deg,#08718a,#25b6b0);border-radius:8px}.project-tile .pfoot{display:flex;justify-content:space-between;gap:5px;font-size:9px;color:#819097}.project-tile .pfoot b{color:#52666f}.dashbottom{display:grid;grid-template-columns:1.05fr 1.05fr 1fr;gap:12px}.dashpanel{background:#fff;border:1px solid #e3e9ec;border-radius:9px;box-shadow:0 2px 7px #16323b0a;min-width:0;overflow:hidden}.dashpanel h3{font-size:13px;margin:0;padding:12px 14px;border-bottom:1px solid #edf0f2;color:#43565e}.dashlist{padding:4px 12px;max-height:245px;overflow:auto}.dashline{display:flex;gap:9px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #f0f2f3;font-size:11px;color:#5d6d74}.dashline:last-child{border-bottom:0}.dashicon{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;background:#eaf3f5;color:#08718a}.dashline b{display:block;color:#354951;font-size:11px;margin-bottom:2px}.dashline small{color:#9aa5aa;font-size:10px}.project-mini{cursor:pointer}.project-mini:hover{background:#f7fbfc}
 #proj,#item{max-width:1400px}.card{border-radius:10px;box-shadow:0 2px 7px #16323b08}
 @media(max-width:1000px){.project-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.dashstats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashbottom{grid-template-columns:1fr 1fr}.dashpanel:last-child{grid-column:1/-1}}
 @media(max-width:700px){.project-picker{grid-template-columns:1fr 1fr;gap:7px}.project-tile{padding:10px}.project-tile h3{font-size:11px}.project-tile .ppercent{font-size:19px}.project-picker-head strong{font-size:13px}#sideNav{width:58px;padding:10px 5px}.sidebrand{padding:8px 3px 16px;text-align:center}.sidebrand strong{font-size:11px}.sidebrand small,.sidecap,.sidebtn .stxt{display:none}.sidebtn{justify-content:center;padding:12px 4px}.sidebtn .sico{font-size:18px}header{margin-left:58px}.top{padding:0 10px}.top .t2{font-size:10px}.user{gap:4px}.user .pill{display:none}#bn{margin-left:58px}main#app{margin-left:58px;padding:12px 9px 26px}.dashstats{grid-template-columns:1fr 1fr;gap:7px}.dashcard{padding:10px}.donutbox{height:105px}.dashbottom{grid-template-columns:1fr;gap:8px}.dashpanel:last-child{grid-column:auto}.dashheading h2{font-size:17px}}
 
 </style>
+
+<style id="burgundy-theme">
+:root{
+ --primary:#ed1d30!important;--primary-dark:#941316!important;
+ --accent:#e59231!important;--blue:#d15428!important;
+ --teal:#ed1d30!important;--navy:#941316!important;
+ --bg:#f3f9fb!important;--surface:#fff!important;
+ --text:#29343a!important;--muted:#687d86!important;
+}
+body{background:#f3f9fb!important;color:#29343a!important}
+header,.topbar,.sidebar,.side-nav,.sidenav,.navbar,.app-sidebar{
+ background:linear-gradient(180deg,#ed1d30,#941316)!important;color:#fff!important
+}
+button.primary,.btn-primary,.active,.nav-item.active,.menu-item.active{
+ background:#ed1d30!important;border-color:#ed1d30!important;color:#fff!important
+}
+.btn,.button{border-radius:7px}
+.dashcard,.card,.panel,.project-dashboard-card{
+ border-color:#d8e8ee!important;box-shadow:0 2px 10px #94131612!important
+}
+.dashvalue,.eyebrow,.project-count,.open-project{color:#d51b2b!important}
+.project-alert{background:#fff1e5!important;color:#a94318!important}
+input:focus,select:focus,textarea:focus{border-color:#ed1d30!important;box-shadow:0 0 0 2px #ed1d3020!important}
+.progress,.progress-bar,.chart-accent{background:#ed1d30!important}
+.badge-orange,.accent-orange{background:#e59231!important;color:#fff!important}
+</style>
+
 </head>
 <body>
 
@@ -138,7 +165,7 @@ main#app{max-width:none;margin:0 0 0 218px;padding:20px 22px 36px;gap:16px}
 <aside id="sideNav"><div class="sidebrand"><strong>PLG</strong><small>PROJECT CONTROL</small></div><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><button class="sidebtn" id="nav-apec" onclick="go('apec')"><span class="sico">🏨</span><span class="stxt">Dự án Apec</span></button><button class="sidebtn" id="nav-dt975" onclick="go('dt975')"><span class="sico">🛣️</span><span class="stxt">Đường DT975</span></button><button class="sidebtn" id="nav-lrt" onclick="go('lrt')"><span class="sico">🚆</span><span class="stxt">Đường LRT</span></button><button class="sidebtn" id="nav-airport" onclick="go('airport')"><span class="sico">✈️</span><span class="stxt">Sân bay</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:10px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc • PLG</div></aside>
 <header id="hdr">
  <div class="top">
-  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="brand t1">SGC</span> &nbsp;<span class="t2">Tiến độ thi công PLG</span></div><div class="sub">Theo dõi 4 dự án trọng điểm: Apec • DT975 • LRT • Sân bay</div></button>
+  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="brand t1"></span> &nbsp;<span class="t2">Tiến độ thi công PLG</span></div><div class="sub">Theo dõi 4 dự án trọng điểm: Apec • DT975 • LRT • Sân bay</div></button>
   <div class="user"><span class="pill" id="who">👤 Quản lý (chỉ xem)</span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">🛡️ Admin</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát Admin</button></div>
  </div>
 </header>
@@ -146,9 +173,8 @@ main#app{max-width:none;margin:0 0 0 218px;padding:20px 22px 36px;gap:16px}
 <div id="bn" class="hide" style="background:#fef3c7;color:#92400e;font-size:12px;font-weight:600;padding:8px 16px;text-align:center"></div>
 <main id="app">
  <section id="home" style="display:grid;gap:14px">
-  <div class="dashheading"><div><span class="eyebrow">Bảng điều khiển</span><h2>Tổng quan tiến độ các dự án</h2><div class="mute">Tình hình thực hiện các dự án trọng điểm tại Phú Quốc</div></div><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div>
-  <div class="project-picker-head"><div><strong>Danh mục dự án</strong><span>Chọn một dự án để xem tiến độ chi tiết và cập nhật công việc</span></div><span class="project-count">04 DỰ ÁN</span></div>
-  <div class="project-picker" id="projectPicker"></div>
+  <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Tổng quan tiến độ thi công</h2><div class="mute">Chọn trực tiếp một dự án bên dưới để xem báo cáo và điều hành chi tiết</div></div><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div>
+  <div class="project-picker-head"><div><strong>Tiến độ 04 dự án trọng điểm</strong><span>Bấm vào biểu đồ hoặc thẻ dự án để mở trang theo dõi</span></div><span class="project-count">04 DỰ ÁN</span></div>
   <div class="dashstats" id="dashStats"></div>
   <div id="svsum" class="hide"></div>
   <div class="dashbottom">
@@ -311,23 +337,20 @@ function home(){
  svSummary();
  const all=P.flatMap(p=>D[p.id].map(i=>({...i,project:p})));
  const total=all.length,complete=all.filter(i=>pct(i)>=100).length,lateN=all.filter(i=>st(i)[1]==='t-late').length,active=all.filter(i=>pct(i)>0&&pct(i)<100).length;
- $('projectPicker').innerHTML=P.map(p=>{
-  const items=D[p.id]||[],n=items.length,avg=n?Math.round(items.reduce((v,i)=>v+pct(i),0)/n):0;
-  const done=items.filter(i=>pct(i)>=100).length,lateCount=items.filter(i=>i.stages.some(late)).length;
+ const projectCards=P.map((p,idx)=>{
+  const items=D[p.id]||[],n=items.length,done=items.filter(i=>pct(i)>=100).length;
+  const doing=items.filter(i=>pct(i)>0&&pct(i)<100).length;
+  const lateCount=items.filter(i=>i.stages.some(late)).length;
+  const todo=Math.max(0,n-done-doing);
+  const avg=n?Math.round(items.reduce((v,i)=>v+pct(i),0)/n):0;
   const deadlines=items.flatMap(i=>i.stages.filter(g=>g.status!=='done'&&g.due).map(g=>g.due)).sort();
-  const next=deadlines.length?new Date(deadlines[0]+'T00:00:00').toLocaleDateString('vi-VN'):'Chưa thiết lập';
+  const next=deadlines.length?fd(deadlines[0]):'Chưa thiết lập';
   const status=lateCount?'Có hạng mục trễ hạn':done===n&&n?'Đã hoàn thành':'Đang triển khai';
-  return `<button class="project-tile" onclick="go('${p.id}')"><div class="ptop"><span class="picon">${p.ic}</span><span class="pstatus ${lateCount?'warn':''}">${status}</span></div><h3>${esc(p.name)}</h3><div class="pmeta">${n} hạng mục theo dõi</div><div class="ppercent">${avg}%</div><div class="pbar"><i style="width:${avg}%"></i></div><div class="pfoot"><span><b>${done}/${n}</b> hoàn thành</span><span>Hạn gần nhất: <b>${next}</b></span></div></button>`;
- }).join('');
- const summary=[
-  {label:'Tổng quan dự án',value:P.length+' dự án',sub:total+' hạng mục đang theo dõi',icon:'▦',data:[P.length,0,0],colors:['#16a6d5','#e8eef0','#e8eef0']},
-  {label:'Tổng số hạng mục',value:nf(total),sub:'Trên toàn bộ dự án',icon:'▤',data:[active,complete,Math.max(0,total-active-complete)],colors:['#159bd0','#11a783','#f5b942']},
-  {label:'Hoàn thành',value:nf(complete),sub:(total?Math.round(complete/total*100):0)+'% tổng hạng mục',icon:'✓',data:[complete,Math.max(0,total-complete)],colors:['#12a783','#e9eef0']},
-  {label:'Cần theo dõi',value:nf(lateN),sub:'Hạng mục quá hạn',icon:'!',data:[lateN,Math.max(0,total-lateN)],colors:['#f2b63f','#e9eef0']}
- ];
+  return {label:p.name,value:avg+'%',sub:`${done}/${n} hạng mục hoàn thành • ${status}`,icon:p.ic,data:[done,doing,todo],colors:['#10a77b','#159bd0','#e9eef0'],project:p,next,lateCount};
+ });
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
- $('dashStats').innerHTML=summary.map((x,i)=>`<div class="dashcard"><div class="dashcardhead"><span>${x.label}</span><span style="color:${i===3?'#e4a52d':'#1596b5'}">${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${x.sub}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend">${(i===0?['Dự án']:i===1?['Đang thực hiện','Hoàn thành','Chưa bắt đầu']:i===2?['Hoàn thành','Chưa hoàn thành']:['Quá hạn','Trong hạn']).map((t,j)=>`<span><i style="background:${x.colors[j]}"></i>${t}</span>`).join('')}</div></div>`).join('');
- summary.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:x.data.map((_,j)=>'Nhóm '+(j+1)),datasets:[{data:x.data.length?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true}}}});dashCharts.push(c)});
+ $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i>Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa bắt đầu</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
+ projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang thực hiện','Chưa bắt đầu'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} hạng mục`}}}}});dashCharts.push(c)});
  const todayItems=all.flatMap(i=>i.stages.filter(g=>g.due===today()||late(g)).map(g=>({i,g})) ).slice(0,12);
  $('todayList').innerHTML=todayItems.length?todayItems.map(({i,g})=>`<div class="dashline project-mini" onclick="go('${i.project.id}')"><span class="dashicon">${late(g)?'!':'◷'}</span><div><b>${esc(i.name)} — ${esc(g.name)}</b><span>${esc(i.project.name)} • ${late(g)?'Quá hạn':'Đến hạn hôm nay'}</span></div></div>`).join(''):'<div class="dashline"><span class="dashicon">✓</span><div><b>Chưa có công việc đến hạn hôm nay</b><small>Không có hạng mục cần xử lý gấp.</small></div></div>';
  const history=all.filter(i=>i.note||i.stages.some(g=>g.status==='done'||g.status==='doing')).sort((a,b)=>pct(b)-pct(a)).slice(0,10);
@@ -343,7 +366,7 @@ function home(){
 function render(){
  $('navHome').classList.remove('active');P.forEach(x=>$('nav-'+x.id).classList.toggle('active',x.id===cur));
  const p=P.find(x=>x.id===cur),items=D[cur],q=$('q').value.trim().toLowerCase();
- $('eb').textContent=ACC[role].n+' • Phòng TKDV SGC';$('pt').textContent=p.name;$('pd').textContent=p.desc;
+ $('eb').textContent=ACC[role].n+' • Phòng TKDV ';$('pt').textContent=p.name;$('pd').textContent=p.desc;
  const done=items.filter(i=>pct(i)>=100).length,l=items.filter(i=>st(i)[1]==='t-late').length;
  $('stats').innerHTML=[['Số hạng mục',items.length],['Hoàn thành TB',avg(items)+'%'],['Đã hoàn thành',done],['Quá hạn',l]].map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div></div>`).join('');
  $('psv').innerHTML='👷 Giám sát phụ trách dự án: '+(PS[cur].length?'<b>'+PS[cur].map(x=>esc(svn(x))).join(', ')+'</b>':'<b style="color:var(--bad)">Chưa phân công</b>');
