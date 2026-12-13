@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <style>
 :root{--bg:#F8F7F5;--card:#fff;--ink:#111827;--mute:#64748b;--line:#E5E7EB;--red:#9E1422;--red2:#7F0F1B;--gold:#F5C542;--soft:#FDF2F3;--ok:#059669;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100f;--card:#1e1918;--ink:#f3eeee;--mute:#a8a29e;--line:#3a302f;--soft:#2a1b1d}}
@@ -202,21 +204,32 @@ function SEED(){const d=SEED0(),m={},pr=uid(),bu=uid();SV=[];PS={};
  d.apec[0].note='Đang ưu tiên nhập đợt cuối, chờ vườn ươm giao đủ cây.';d.apec[0].stages[4].note='Đã nhập 640/800 cây, phần còn lại dự kiến về cuối tháng.';return d}
 const $=id=>document.getElementById(id);
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);D=o.D;SV=o.SV;PS=o.PS}else D=SEED()}catch(e){D=SEED()}}
-const last={};let db=null,dbReady=false;
+const last={};let db=null,dbReady=false,dbRef=null;
+const FIREBASE_CONFIG={databaseURL:'https://qltd-c6879-default-rtdb.asia-southeast1.firebasedatabase.app'};
 function docsNow(){const o={sv:{list:SV},ps:{map:PS}};P.forEach(p=>o['p_'+p.id]={items:D[p.id]});return o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({D,SV,PS}))}catch(e){}
- if(!db||!dbReady)return;Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
-  db.doc('pq/'+id).set(d).catch(e=>{delete last[id];banner('Không ghi được dữ liệu chung ('+(e&&e.code||'lỗi')+'). Tài khoản của bạn có thể chưa có quyền chỉnh sửa trang này.')})})}
+ if(!db||!dbReady)return;
+ Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
+  db.ref('pq/'+id).set(d).catch(e=>{delete last[id];banner('Không ghi được Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra quyền Realtime Database Rules.')})})}
 function banner(t){$('bn').textContent=t;$('bn').classList.toggle('hide',!t)}
-function applySnap(snap){let ch=false;snap.docs.forEach(x=>{if(!x.exists)return;const d=x.data(),j=JSON.stringify(d);if(last[x.id]===j)return;last[x.id]=j;ch=true;
-  if(x.id==='sv')SV=d.list||[];else if(x.id==='ps')PS=d.map||{};else if(x.id.startsWith('p_'))D[x.id.slice(2)]=d.items||[]});
+function applySnap(value){if(!value)return;let ch=false;
+ Object.entries(value).forEach(([id,d])=>{if(!d)return;const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;ch=true;
+  if(id==='sv')SV=d.list||[];else if(id==='ps')PS=d.map||{};else if(id.startsWith('p_'))D[id.slice(2)]=d.items||[]});
  P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]});
  if(ch&&role){curItem&&!(D[cur]||[]).some(x=>x.id===curItem)?route():cur?refresh():home()}}
-async function initDb(){let u=null;
- try{u=await claude.use('db')}catch(e){}
- if(!u){banner('Chế độ cục bộ: dữ liệu chỉ lưu trên trình duyệt này. Hãy mở trang trong claude.ai để dùng dữ liệu chung.');return}
- db=u;banner('');
- db.collection('pq').onSnapshot(snap=>{if(!snap.metadata.fromCache)dbReady=true;if(snap.empty&&!snap.metadata.fromCache)banner(can()?'Chưa có dữ liệu chung. Bấm "Khôi phục dữ liệu mẫu" để khởi tạo.':'Chưa có dữ liệu chung. Hãy nhờ Admin khởi tạo.');else banner('');applySnap(snap)},e=>banner('Mất kết nối dữ liệu chung ('+(e&&e.code||'lỗi')+').'))}
+async function initDb(){
+ try{
+  if(!window.firebase){throw new Error('Không tải được Firebase SDK')}
+  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.database();dbRef=db.ref('pq');banner('Đang kết nối Firebase...');
+  dbRef.on('value',snap=>{
+   dbReady=true;
+   if(!snap.exists()){
+    banner(can()?'Firebase chưa có dữ liệu. Bấm "Khôi phục dữ liệu mẫu" để khởi tạo.':'Firebase chưa có dữ liệu. Hãy nhờ Admin khởi tạo.');
+   }else{banner('');applySnap(snap.val())}
+  },e=>{dbReady=false;banner('Lỗi kết nối Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra Realtime Database Rules.')});
+ }catch(e){db=null;banner('Không khởi tạo được Firebase: '+(e.message||e))}
+}
 const sp=g=>g.plan>0?Math.min(100,Math.round(g.done/g.plan*1000)/10):0;
 const pct=i=>i.stages.length?Math.round(i.stages.reduce((s,g)=>s+sp(g),0)/i.stages.length*10)/10:0;
 const today=()=>new Date().toISOString().slice(0,10);
