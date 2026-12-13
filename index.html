@@ -140,6 +140,18 @@ input:focus,select:focus,textarea:focus{border-color:#ed1d30!important;box-shado
 .badge-orange,.accent-orange{background:#e59231!important;color:#fff!important}
 </style>
 
+
+<style id="project-controls-upgrade">
+.attachment-area{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
+.attachment-link{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.attachment-link a{color:#d51b2b;font-weight:700;overflow-wrap:anywhere}
+#controlTools{margin-top:2px}
+#controlTools .row{justify-content:flex-start}
+#controlTools button{white-space:nowrap}
+.srow input[type=date]{font-size:12px;min-width:135px;flex:1 1 135px}
+@media(max-width:700px){#controlTools .row{align-items:stretch}#controlTools button{flex:1 1 44%}}
+</style>
+
 </head>
 <body>
 
@@ -178,10 +190,13 @@ input:focus,select:focus,textarea:focus{border-color:#ed1d30!important;box-shado
   <div class="dashstats" id="dashStats"></div>
   <div id="svsum" class="hide"></div>
   <div class="dashbottom">
-   <div class="dashpanel"><h3>◉ Công việc trong ngày</h3><div class="dashlist" id="todayList"></div></div>
-   <div class="dashpanel"><h3>▤ Lịch sử làm việc</h3><div class="dashlist" id="historyList"></div></div>
-   <div class="dashpanel"><h3>♧ Tin nhắn, thông báo</h3><div class="dashlist" id="noticeList"></div></div>
+   <div class="dashpanel"><h3>◉ Công việc trong ngày / sắp đến hạn</h3><div class="dashlist" id="todayList"></div></div>
+   <div class="dashpanel"><h3>▤ Nhật ký cập nhật</h3><div class="dashlist" id="historyList"></div></div>
+   <div class="dashpanel"><h3>♧ Cảnh báo và thông báo</h3><div class="dashlist" id="noticeList"></div></div>
   </div>
+  <div class="card" id="controlTools"><div class="row"><div><span class="eyebrow">BÁO CÁO & DỮ LIỆU</span><h3 style="margin:4px 0">Trung tâm báo cáo và sao lưu</h3><div class="mute">Xuất báo cáo toàn bộ 4 dự án, in PDF hoặc sao lưu dữ liệu đang có.</div></div><div class="row"><button class="btn sm ok" onclick="exportXlsxAll()">⬇ Excel tổng hợp</button><button class="btn sm" onclick="printReport()">▤ In / lưu PDF</button><button class="btn sm ghost" onclick="backupJSON()">Sao lưu JSON</button><button class="btn sm ghost" onclick="document.getElementById('restoreFile').click()">Khôi phục JSON</button><input id="restoreFile" type="file" accept="application/json,.json" class="hide" onchange="restoreJSON(this.files[0]);this.value=''"></div></div>
+  <div id="backupNotice" class="mute" style="margin-top:8px">Sao lưu JSON bao gồm dữ liệu dự án, giám sát và nhật ký hiện có trên thiết bị.</div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:#941316;font-weight:700">Lưu ý cấu hình bảo mật và lưu trữ tệp Firebase</summary><div class="mute" style="line-height:1.7;margin-top:8px">File hiện tại vẫn dùng Realtime Database với quyền truy cập theo cấu hình Rules đang có. Mật khẩu Admin nằm trong mã HTML chỉ là khóa giao diện, không phải xác thực an toàn. Trước khi đưa vào vận hành nhiều người dùng, cần bật Firebase Authentication, tạo tài khoản riêng cho Admin/Quản lý/Giám sát, gắn quyền bằng custom claims hoặc bảng phân quyền được bảo vệ, rồi mới áp dụng Database Rules. Ảnh/tài liệu hiện được gắn bằng URL đã tải lên kho lưu trữ; muốn tải tệp trực tiếp cần cấu hình Firebase Storage (bucket, quyền truy cập và Rules).</div></details></div>
  </section>
  <section id="proj" class="hide" style="display:grid;gap:16px">
   <div class="card">
@@ -191,7 +206,7 @@ input:focus,select:focus,textarea:focus{border-color:#ed1d30!important;box-shado
     <div class="row" style="gap:8px">
      <button class="btn sm hide" id="bAssign" onclick="openAssign()">👷 Phân công giám sát</button>
      <button class="btn sm hide" id="bAdd" onclick="openForm()">＋ Thêm hạng mục</button>
-     <button class="btn sm ok" onclick="exportXlsx()">⬇ Xuất Excel</button>
+     <button class="btn sm ok" onclick="exportXlsx()">⬇ Excel dự án</button><button class="btn sm" onclick="exportXlsxAll()">▦ Excel tổng hợp</button><button class="btn sm ghost" onclick="printReport()">▤ Xuất PDF</button>
      <button class="btn sm ghost hide" id="bReset" onclick="resetData()">Khôi phục dữ liệu mẫu</button>
     </div>
    </div>
@@ -259,7 +274,7 @@ const SEED0=()=>({
  dt975:[M('Tuyến cây dọc đường đoạn 1','Võ Minh Em',500,6000,'2027-02-28',[1,1,1,.9,.7,.2]),M('Tuyến cây dọc đường đoạn 2','Đặng Văn Phúc',480,5800,'2027-05-31',[1,1,.8,.4,.1,0]),M('Dải phân cách trung tâm','Hồ Thị Giang',300,3500,'2026-12-31',[1,1,1,1,.6,0])],
  lrt:[M('Cảnh quan ga trung tâm','Ngô Thanh Hà',420,5200,'2027-10-31',[1,.6,.2,0,0,0]),M('Hành lang tuyến LRT','Đinh Công Khánh',1200,18000,'2028-03-31',[.8,0,0,0,0,0]),M('Vườn đứng trụ cầu cạn','Mai Xuân Lộc',600,2400,'2028-06-30',[.4,0,0,0,0,0])],
  airport:[M('Cảnh quan sảnh nhà ga T2','Phan Thị Nga',350,4200,'2027-04-30',[1,1,1,.7,.3,0]),M('Quảng trường trước ga','Trương Quốc Oai',520,8000,'2027-12-31',[1,.8,.4,0,0,0]),M('Đảo giao thông kết nối','Dương Văn Phát',150,1800,'2026-10-31',[1,1,1,1,1,1])]});
-let D,role=null,cur='',edit=null,chart,pend=null,SV=[],PS={},curItem='',chart2;
+let D,role=null,cur='',edit=null,chart,pend=null,SV=[],PS={},curItem='',chart2,AUDIT=[];
 function SEED(){const d=SEED0(),m={},pr=uid(),bu=uid();SV=[];PS={};
  Object.keys(d).forEach(k=>{PS[k]=[];d[k].forEach(i=>{if(!m[i.owner]){m[i.owner]=uid();SV.push({id:m[i.owner],name:i.owner,phone:''})}i.sup=m[i.owner];delete i.owner;i.note='';i.stages.forEach(g=>{g.lead=/PR/.test(g.name)?pr:/Mua/.test(g.name)?bu:i.sup;g.note=''});if(!PS[k].includes(i.sup))PS[k].push(i.sup)})});
  SV.push({id:pr,name:'Phạm Thị Lan (Kế hoạch)',phone:''},{id:bu,name:'Trần Quốc Việt (Thu mua)',phone:''});
@@ -272,19 +287,19 @@ function ensureTrackingStages(){
   if(!i.stages.some(g=>g.name==='BOQ cây'))i.stages.splice(1,0,{id:uid(),name:'BOQ cây',unit:'cây',plan:Math.max(1,Number((i.stages.find(g=>g.name==='Mua hàng')||{}).plan)||1),done:0,due:'',status:'todo',lead:'',note:''});
  }));
 }
-function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);D=o.D;SV=o.SV;PS=o.PS}else D=SEED()}catch(e){D=SEED()}
+function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);D=o.D;SV=o.SV;PS=o.PS;AUDIT=Array.isArray(o.AUDIT)?o.AUDIT:[]}else D=SEED()}catch(e){D=SEED();AUDIT=[]}
  ensureTrackingStages();P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]})}
 const last={};let db=null,dbReady=false,dbRef=null;
 const FIREBASE_CONFIG={databaseURL:'https://qltd-c6879-default-rtdb.asia-southeast1.firebasedatabase.app'};
-function docsNow(){const o={sv:{list:SV},ps:{map:PS}};P.forEach(p=>o['p_'+p.id]={items:D[p.id]});return o}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({D,SV,PS}))}catch(e){}
+function docsNow(){const o={sv:{list:SV},ps:{map:PS},audit:{items:AUDIT.slice(-500)}};P.forEach(p=>o['p_'+p.id]={items:D[p.id]});return o}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({D,SV,PS,AUDIT}))}catch(e){}
  if(!db||!dbReady)return;
  Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
   db.ref('pq/'+id).set(d).catch(e=>{delete last[id];banner('Không ghi được Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra quyền Realtime Database Rules.')})})}
 function banner(t){$('bn').textContent=t;$('bn').classList.toggle('hide',!t)}
 function applySnap(value){if(!value)return;let ch=false;
  Object.entries(value).forEach(([id,d])=>{if(!d)return;const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;ch=true;
-  if(id==='sv')SV=d.list||[];else if(id==='ps')PS=d.map||{};else if(id.startsWith('p_'))D[id.slice(2)]=d.items||[]});
+  if(id==='sv')SV=d.list||[];else if(id==='ps')PS=d.map||{};else if(id==='audit')AUDIT=d.items||[];else if(id.startsWith('p_'))D[id.slice(2)]=d.items||[]});
  P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]});
  ensureTrackingStages();
  if(ch){save()}
@@ -315,6 +330,13 @@ const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.get
 const chartStageLabel=g=>[g.name,'Hạn: '+fd(g.due),'Xong: '+(g.completedAt?fd(g.completedAt):'—')];
 const nf=n=>Number(n).toLocaleString('vi-VN');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function actorName(){return role==='admin'?'Admin':'Quản lý';}
+function logAction(action,detail,project=cur,item=''){
+ const p=P.find(x=>x.id===project);
+ AUDIT.push({id:uid(),at:new Date().toISOString(),actor:actorName(),action,detail:String(detail||''),project:p?p.name:'Toàn hệ thống',item:item||''});
+ if(AUDIT.length>500)AUDIT=AUDIT.slice(-500);
+}
+
 
 function openAdminLogin(){if(role==='admin')return;$('adminPass').value='';$('adminErr').textContent='';$('dlgLogin').showModal();$('adminPass').focus()}
 $('fLogin').addEventListener('submit',e=>{e.preventDefault();if($('adminPass').value===ACC.admin.p){$('dlgLogin').close();enter('admin')}else $('adminErr').textContent='Sai mật khẩu Admin.'});
@@ -353,12 +375,14 @@ function home(){
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
  $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i >Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa làm</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
  projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang làm','Chưa làm'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} hạng mục`}}}}});dashCharts.push(c)});
- const todayItems=all.flatMap(i=>i.stages.filter(g=>g.due===today()||late(g)).map(g=>({i,g})) ).slice(0,12);
+ const todayItems=all.flatMap(i=>i.stages.filter(g=>g.status!=='done'&&g.due&&(g.due<=addDays(today(),7))).map(g=>({i,g}))).sort((a,b)=>a.g.due.localeCompare(b.g.due)).slice(0,15);
  $('todayList').innerHTML=todayItems.length?todayItems.map(({i,g})=>`<div class="dashline project-mini" onclick="go('${i.project.id}')"><span class="dashicon">${late(g)?'!':'◷'}</span><div><b>${esc(i.name)} — ${esc(g.name)}</b><span>${esc(i.project.name)} • ${late(g)?'Quá hạn':'Đến hạn hôm nay'}</span></div></div>`).join(''):'<div class="dashline"><span class="dashicon">✓</span><div><b>Chưa có công việc đến hạn hôm nay</b><small>Không có hạng mục cần xử lý gấp.</small></div></div>';
- const history=all.filter(i=>i.note||i.stages.some(g=>g.status==='done'||g.status==='doing')).sort((a,b)=>pct(b)-pct(a)).slice(0,10);
- $('historyList').innerHTML=history.length?history.map(i=>`<div class="dashline project-mini" onclick="go('${i.project.id}')"><span class="dashicon">▤</span><div><b>${esc(i.name)}</b><span>${esc(i.project.name)} • Tiến độ ${pct(i)}%</span><small>${i.note?esc(i.note.slice(0,75)):'Đang cập nhật tiến độ thực hiện'}</small></div></div>`).join(''):'<div class="dashline"><div>Chưa có lịch sử cập nhật.</div></div>';
+ const history=AUDIT.slice(-12).reverse();
+ $('historyList').innerHTML=history.length?history.map(a=>`<div class="dashline"><span class="dashicon">▤</span><div><b>${esc(a.action)} — ${esc(a.item||a.detail)}</b><span>${esc(a.project)} • ${esc(a.actor)}</span><small>${new Date(a.at).toLocaleString('vi-VN')}</small></div></div>`).join(''):'<div class="dashline"><div>Chưa có nhật ký thay đổi mới. Nhật ký sẽ ghi nhận các cập nhật phát sinh sau khi nâng cấp.</div></div>';
  const notices=[];
  if(lateN)notices.push({ic:'⚠',title:lateN+' hạng mục đang quá hạn',sub:'Cần kiểm tra và cập nhật kế hoạch xử lý.'});
+ const dueSoon=all.flatMap(i=>i.stages.filter(g=>g.status!=='done'&&g.due&&g.due>today()&&g.due<=addDays(today(),7))).length;
+ if(dueSoon)notices.push({ic:'◷',title:dueSoon+' công việc đến hạn trong 7 ngày',sub:'Chủ động kiểm tra nguồn lực và tiến độ.'});
  P.forEach(p=>{if(!PS[p.id].length)notices.push({ic:'👷',title:p.name+' chưa phân công giám sát',sub:'Admin cần bổ sung nhân sự phụ trách.'})});
  if(!notices.length)notices.push({ic:'✓',title:'Các dự án đang được theo dõi',sub:'Chưa ghi nhận cảnh báo mới.'});
  $('noticeList').innerHTML=notices.map(n=>`<div class="dashline"><span class="dashicon">${n.ic}</span><div><b>${n.title}</b><small>${n.sub}</small></div></div>`).join('');
@@ -382,10 +406,10 @@ function render(){
  drawChart(items);
 }
 const gs=(iid,gid)=>D[cur].find(x=>x.id===iid).stages.find(x=>x.id===gid);
-function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}save();refresh()}
+function setSt(iid,gid,v){if(!can())return;const g=gs(iid,gid),wasDone=g.status==='done';g.status=v;if(v==='done'){g.done=g.plan;if(!wasDone||!g.completedAt)g.completedAt=localToday()}else{if(wasDone)delete g.completedAt;if(v==='todo')g.done=0}logAction('Đổi trạng thái bước',g.name+' → '+SL[v],cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
 function setDone(iid,gid,v){if(!can())return;const g=gs(iid,gid);let n=parseFloat(v);if(!(n>=0))n=0;g.done=Math.min(n,g.plan);
  if(g.done>=g.plan){if(g.status!=='done'||!g.completedAt)g.completedAt=localToday();g.status='done'}else{if(g.status==='done')delete g.completedAt;if(g.done>0&&(g.status==='todo'||g.status==='done'))g.status='doing';else if(g.done===0&&g.status==='doing')g.status='todo';}
- save();refresh()}
+ logAction('Cập nhật khối lượng',g.name+': '+nf(g.done)+'/'+nf(g.plan)+' '+g.unit,cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
 function drawChart(items){
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,tc=dark?'#d6d3d1':'#475569';
  if(chart)chart.destroy();
@@ -393,36 +417,36 @@ function drawChart(items){
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const i=items[ctx.dataIndex];return ['Deadline từng bước: '+i.stages.filter(g=>g.due).map(g=>g.name+' '+fd(g.due)).join(' • '),'Ngày hoàn thành: '+(i.stages.filter(g=>g.status==='done'&&g.completedAt).map(g=>fd(g.completedAt)).join(', ')||'Chưa có dữ liệu ghi nhận') ]}}}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:v=>v+'%'}},x:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});
 }
 function addRow(g){g=g||{id:'',name:'',due:'',plan:1,unit:''};const d=document.createElement('div');d.className='srow';d.dataset.id=g.id;
- d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.due||''}" aria-label="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><select aria-label="Đầu mối" style="flex:1 1 140px;min-width:0;padding:7px 8px;font-size:14px;width:auto">${svOpts(g.lead)}</select><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
+ d.innerHTML=`<input class="sn" placeholder="Tên bước" required value="${esc(g.name)}"><input type="date" value="${g.startDate||''}" aria-label="Ngày bắt đầu dự kiến" title="Ngày bắt đầu dự kiến"><input type="date" value="${g.due||''}" aria-label="Deadline" title="Deadline"><input type="number" min="0.01" step="any" required placeholder="Kế hoạch" value="${g.plan}" style="max-width:110px"><input placeholder="Đơn vị" value="${esc(g.unit)}" style="max-width:90px"><select aria-label="Đầu mối" style="flex:1 1 140px;min-width:0;padding:7px 8px;font-size:14px;width:auto">${svOpts(g.lead)}</select><button type="button" class="btn sm ghost" onclick="this.parentNode.remove()" aria-label="Xóa bước">✕</button>`;$('fsr').appendChild(d)}
 function openForm(id){if(!can())return;edit=id||null;const i=id?D[cur].find(x=>x.id===id):{name:'',sup:'',stages:[{id:'',name:'Bản vẽ thiết kế',due:'',plan:1,unit:'bộ bản vẽ'},{id:'',name:'BOQ cây',due:'',plan:1,unit:'cây'},{id:'',name:'Viết PYC',due:'',plan:1,unit:'phiếu yêu cầu'},{id:'',name:'Lập PR, PO',due:'',plan:1,unit:'bộ hồ sơ'},{id:'',name:'Mua hàng',due:'',plan:1,unit:'cây'},{id:'',name:'Làm mặt bằng',due:'',plan:1,unit:'m²'},{id:'',name:'Nhập cây',due:'',plan:1,unit:'cây'},{id:'',name:'Thi công',due:'',plan:1,unit:'m²'},{id:'',name:'Nghiệm thu',due:'',plan:1,unit:'biên bản'}]};
  $('dt').textContent=id?'Chỉnh sửa hạng mục':'Thêm hạng mục mới';$('fn').value=i.name;$('fo').innerHTML=svOpts(i.sup);$('fsr').innerHTML='';i.stages.forEach(addRow);$('ferr').textContent='';$('dlg').showModal()}
 $('f').addEventListener('submit',e=>{e.preventDefault();
  const rows=[...$('fsr').children];if(!rows.length){$('ferr').textContent='Cần ít nhất một bước thực hiện.';return}
  const old=edit?D[cur].find(x=>x.id===edit):null;
- const stages=rows.map(r=>{const [n,d,p,u]=[...r.querySelectorAll('input')].map(x=>x.value.trim());const o=old&&old.stages.find(x=>x.id===r.dataset.id);const plan=parseFloat(p)||1;
-  const done=o?Math.min(o.done,plan):0;return {id:o?o.id:uid(),name:n,due:d,plan,unit:u,lead:r.querySelector('select').value,note:o?o.note||'':'',done,status:o?(done>=plan?'done':o.status==='done'?'doing':o.status):'todo'}});
+ const stages=rows.map(r=>{const [n,startDate,d,p,u]=[...r.querySelectorAll('input')].map(x=>x.value.trim());const o=old&&old.stages.find(x=>x.id===r.dataset.id);const plan=parseFloat(p)||1;
+  const done=o?Math.min(o.done,plan):0;return {id:o?o.id:uid(),name:n,startDate,due:d,plan,unit:u,lead:r.querySelector('select').value,note:o?o.note||'':'',done,status:o?(done>=plan?'done':o.status==='done'?'doing':o.status):'todo',completedAt:o?o.completedAt||'':''}});
  const data={name:$('fn').value.trim(),sup:$('fo').value,stages};
  if(old)Object.assign(old,data);else D[cur].push({id:uid(),...data});
- if(data.sup&&!PS[cur].includes(data.sup))PS[cur].push(data.sup);save();$('dlg').close();refresh()});
+ if(data.sup&&!PS[cur].includes(data.sup))PS[cur].push(data.sup);logAction(old?'Chỉnh sửa hạng mục':'Thêm hạng mục',data.name,cur);save();$('dlg').close();refresh()});
 const svn=id=>(SV.find(x=>x.id===id)||{}).name||'';
 const svOpts=sel=>'<option value="">— Chưa gán giám sát —</option>'+SV.map(v=>`<option value="${v.id}" ${v.id===sel?'selected':''}>${esc(v.name)}</option>`).join('');
 const supSel=i=>!can()?`👷 ${i.sup?'<b>'+esc(svn(i.sup))+'</b>':'<b style="color:var(--bad)">Chưa gán giám sát</b>'}`:`👷 <select aria-label="Giám sát phụ trách" onchange="setSup('${i.id}',this.value)" style="width:auto;max-width:190px;padding:3px 6px;font-size:12px;border-radius:8px;${i.sup?'':'border-color:var(--bad);color:var(--bad)'}">${svOpts(i.sup)}</select>`;
-function setSup(id,v){if(!can())return;D[cur].find(x=>x.id===id).sup=v;if(v&&!PS[cur].includes(v))PS[cur].push(v);save();refresh()}
+function setSup(id,v){if(!can())return;const i=D[cur].find(x=>x.id===id);i.sup=v;if(v&&!PS[cur].includes(v))PS[cur].push(v);logAction('Phân công giám sát',i.name+' → '+(svn(v)||'Chưa gán'),cur,i.name);save();refresh()}
 function openAssign(){if(!can())return;$('at').textContent='Phân công giám sát — '+P.find(x=>x.id===cur).name;
  $('al').innerHTML=SV.length?SV.map(v=>`<label style="display:flex;gap:10px;align-items:center;text-transform:none;font-size:14px;color:var(--ink);margin:6px 0"><input type="checkbox" value="${v.id}" ${PS[cur].includes(v.id)?'checked':''} style="width:20px;height:20px"> ${esc(v.name)}${v.phone?' • '+esc(v.phone):''}</label>`).join(''):'<p class="mute">Chưa có giám sát nào. Hãy thêm trong "Danh sách giám sát".</p>';$('dlgA').showModal()}
-$('fa').addEventListener('submit',()=>{PS[cur]=[...$('al').querySelectorAll('input:checked')].map(x=>x.value);save();render()});
-function setLead(iid,gid,v){if(!can())return;gs(iid,gid).lead=v;save();refresh()}
-function setStNote(iid,gid,v){if(!can())return;gs(iid,gid).note=v;save()}
-function setNote(v){if(!can())return;D[cur].find(x=>x.id===curItem).note=v;save()}
+$('fa').addEventListener('submit',()=>{PS[cur]=[...$('al').querySelectorAll('input:checked')].map(x=>x.value);logAction('Cập nhật phân công dự án',PS[cur].map(svn).join(', ')||'Chưa phân công',cur);save();render()});
+function setLead(iid,gid,v){if(!can())return;const g=gs(iid,gid);g.lead=v;logAction('Đổi đầu mối',g.name+' → '+(svn(v)||'Chưa gán'),cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
+function setStNote(iid,gid,v){if(!can())return;const g=gs(iid,gid);g.note=v;logAction('Cập nhật ghi chú bước',g.name,cur,D[cur].find(x=>x.id===iid)?.name);save()}
+function setNote(v){if(!can())return;D[cur].find(x=>x.id===curItem).note=v;logAction('Cập nhật ghi chú hạng mục',D[cur].find(x=>x.id===curItem).name,cur);save()}
 function openSV(){if(!can())return;renderSV();$('dlgS').showModal()}
 function renderSV(){$('sl').innerHTML=SV.length?SV.map(v=>{const n=Object.values(D).flat().filter(i=>i.sup===v.id).length;return `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(v.name)}</b><div class="mute">${esc(v.phone)||'—'} • ${n} hạng mục</div></div><div class="row" style="gap:6px;justify-content:flex-end"><button type="button" class="btn sm" onclick="editSV('${v.id}')">Sửa</button><button type="button" class="btn sm ghost" onclick="delSV('${v.id}')">Xóa</button></div></div>`}).join(''):'<p class="mute">Chưa có giám sát.</p>'}
-$('fsv').addEventListener('submit',e=>{e.preventDefault();const n=$('nsN').value.trim();if(!n)return;SV.push({id:uid(),name:n,phone:$('nsP').value.trim()});$('fsv').reset();save();renderSV()});
+$('fsv').addEventListener('submit',e=>{e.preventDefault();const n=$('nsN').value.trim();if(!n)return;SV.push({id:uid(),name:n,phone:$('nsP').value.trim()});logAction('Thêm giám sát',n,cur);$('fsv').reset();save();renderSV()});
 function editSV(id){if(!can())return;const v=SV.find(x=>x.id===id);if(!v)return;
  const name=prompt('Họ tên giám sát:',v.name);if(name===null)return;
  const phone=prompt('Số điện thoại:',v.phone||'');if(phone===null)return;
  if(!name.trim()){alert('Họ tên không được để trống.');return}
- v.name=name.trim();v.phone=phone.trim();save();renderSV();if(cur)refresh();else home()}
-function delSV(id){const v=SV.find(x=>x.id===id);if(!confirm('Xóa giám sát "'+v.name+'"? Các hạng mục của họ sẽ chuyển sang "Chưa gán".'))return;SV=SV.filter(x=>x.id!==id);Object.keys(PS).forEach(k=>PS[k]=PS[k].filter(x=>x!==id));Object.values(D).flat().forEach(i=>{if(i.sup===id)i.sup=''});save();renderSV()}
+ v.name=name.trim();v.phone=phone.trim();logAction('Chỉnh sửa thông tin giám sát',v.name,cur);save();renderSV();if(cur)refresh();else home()}
+function delSV(id){const v=SV.find(x=>x.id===id);if(!confirm('Xóa giám sát "'+v.name+'"? Các hạng mục của họ sẽ chuyển sang "Chưa gán".'))return;SV=SV.filter(x=>x.id!==id);logAction('Xóa giám sát',v.name,cur);Object.keys(PS).forEach(k=>PS[k]=PS[k].filter(x=>x!==id));Object.values(D).flat().forEach(i=>{if(i.sup===id)i.sup=''});save();renderSV()}
 $('dlgS').addEventListener('close',()=>{if(role)cur?refresh():home()});
 function svSummary(){const all=Object.entries(D).flatMap(([k,a])=>a.map(i=>({...i,k}))),un=all.filter(i=>!i.sup).length;
  const rows=SV.map(v=>{const a=all.filter(i=>i.sup===v.id);return {v,n:a.length,p:avg(a),l:a.filter(i=>st(i)[1]==='t-late').length,pr:[...new Set(a.map(i=>P.find(p=>p.id===i.k).name))]}});
@@ -436,20 +460,65 @@ function renderItem(){const i=D[cur].find(x=>x.id===curItem),p=P.find(x=>x.id===
  $('istats').innerHTML=[['Tổng số bước',n],['Bước hoàn thành',nd+'/'+n],['Bước quá hạn',nl],['Ngày đến deadline kế tiếp',nx?dleft(nx.due):'—']].map(x=>`<div class="stat"><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');
  $('ist').innerHTML=i.stages.map((g,k)=>{const q=sst(g),w=sp(g),dl=g.due?dleft(g.due):null;return `<div class="it"><div class="row" style="flex-wrap:nowrap"><b>${k+1}. ${esc(g.name)}</b><span class="tag ${q[1]}">${q[0]}</span></div>
  <div class="row" style="flex-wrap:nowrap;gap:8px;margin:8px 0"><div class="bar ${w>=100?'done':''}" style="flex:1"><i style="width:${w}%"></i></div><b style="font-size:12px">${w}%</b></div>
- <div class="mute">Deadline: <b>${fd(g.due)}</b> • Ngày hoàn thành: <b>${g.completedAt?fd(g.completedAt):'Chưa ghi nhận'}</b>${dl===null||g.status==='done'?'':dl<0?` • <b style="color:var(--bad)">quá ${-dl} ngày</b>`:` • còn ${dl} ngày`}<br>Kế hoạch: ${nf(g.plan)} ${esc(g.unit)} • Còn thiếu: <b>${nf(g.plan-g.done)} ${esc(g.unit)}</b></div>
+ <div class="mute">Bắt đầu dự kiến: <b>${fd(g.startDate)}</b> • Deadline: <b>${fd(g.due)}</b> • Ngày hoàn thành thực tế: <b>${g.completedAt?fd(g.completedAt):'Chưa ghi nhận'}</b>${dl===null||g.status==='done'?'':dl<0?` • <b style="color:var(--bad)">quá ${-dl} ngày</b>`:` • còn ${dl} ngày`}<br>Kế hoạch: ${nf(g.plan)} ${esc(g.unit)} • Còn thiếu: <b>${nf(g.plan-g.done)} ${esc(g.unit)}</b></div>
  <div class="mute" style="margin-top:6px">👤 Đầu mối: ${can()?`<select aria-label="Đầu mối" onchange="setLead('${i.id}','${g.id}',this.value)" style="width:auto;max-width:200px;padding:3px 6px;font-size:12px;border-radius:8px">${svOpts(g.lead)}</select>`:(g.lead?`<b>${esc(svn(g.lead))}</b>`:'<b style="color:var(--bad)">Chưa có đầu mối</b>')}</div>
  ${can()?`<div class="sg" style="border:0;padding-bottom:0"><div class="ctl"><select aria-label="Trạng thái" onchange="setSt('${i.id}','${g.id}',this.value)">${Object.entries(SL).map(([c,m])=>`<option value="${c}" ${c===g.status?'selected':''}>${m}</option>`).join('')}</select>
  <label style="margin:0;text-transform:none">Lũy kế</label><input type="number" min="0" max="${g.plan}" step="any" value="${g.done}" onchange="setDone('${i.id}','${g.id}',this.value)"><span class="mute">/ ${nf(g.plan)} ${esc(g.unit)}</span></div></div>
- <textarea aria-label="Ghi chú bước" placeholder="Ghi chú tình trạng bước này..." onchange="setStNote('${i.id}','${g.id}',this.value)" style="min-height:56px;margin-top:6px;font-size:14px">${esc(g.note||'')}</textarea>`:`<div class="mute" style="margin-top:4px">Lũy kế: <b>${nf(g.done)}</b> / ${nf(g.plan)} ${esc(g.unit)}</div>${g.note?`<div class="mute" style="margin-top:6px;white-space:pre-wrap">📝 ${esc(g.note)}</div>`:''}`}</div>`}).join('');
+ <textarea aria-label="Ghi chú bước" placeholder="Ghi chú tình trạng bước này..." onchange="setStNote('${i.id}','${g.id}',this.value)" style="min-height:56px;margin-top:6px;font-size:14px">${esc(g.note||'')}</textarea>`:`<div class="mute" style="margin-top:4px">Lũy kế: <b>${nf(g.done)}</b> / ${nf(g.plan)} ${esc(g.unit)}</div>${g.note?`<div class="mute" style="margin-top:6px;white-space:pre-wrap">📝 ${esc(g.note)}</div>`:''}`}
+ <div class="attachment-area"><div class="row"><b class="mute">Ảnh hiện trường / tài liệu</b>${can()?`<button class="btn sm ghost" onclick="addAttachment('${i.id}','${g.id}')">＋ Thêm liên kết</button>`:''}</div>${(g.attachments||[]).map((a,ai)=>`<div class="attachment-link"><a href="${esc(a.url)}" target="_blank" rel="noopener">${a.type==='image'?'🖼️':'📎'} ${esc(a.name||a.url)}</a>${can()?`<button class="btn sm ghost" onclick="removeAttachment('${i.id}','${g.id}',${ai})">Gỡ</button>`:''}</div>`).join('')||'<div class="mute">Chưa có tệp đính kèm.</div>'}</div></div>`}).join('');
  $('inote').value=i.note||'';$('inote').readOnly=!can();$('inote').placeholder=can()?'Ghi chú tình hình, khó khăn, đề xuất...':'(Chưa có ghi chú)';
  const dark=matchMedia('(prefers-color-scheme: dark)').matches,tc=dark?'#d6d3d1':'#475569',col={'t-ok':'#059669','t-late':'#dc2626','t-run':'#d97706','t-gray':'#9ca3af'};
  if(chart2)chart2.destroy();
  chart2=new Chart($('ch2'),{type:'bar',data:{labels:i.stages.map(chartStageLabel),datasets:[{label:'% hoàn thành',data:i.stages.map(sp),backgroundColor:i.stages.map(g=>col[sst(g)[1]]),borderRadius:8,barThickness:'flex'}]},
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:(ctx)=>{const g=i.stages[ctx.dataIndex];return ['Deadline: '+fd(g.due),'Ngày hoàn thành: '+(g.completedAt?fd(g.completedAt):'Chưa ghi nhận')]}}}},scales:{y:{min:0,max:100,ticks:{color:tc,callback:x=>x+'%'}},x:{ticks:{color:tc,autoSkip:false,maxRotation:0}}}}});}
-function del(id){if(!can())return;const i=D[cur].find(x=>x.id===id);if(i&&confirm('Xóa hạng mục "'+i.name+'"?')){D[cur]=D[cur].filter(x=>x.id!==id);save();if(curItem)go(cur);else render()}}
-function resetData(){if(!can())return;if(confirm('Khôi phục toàn bộ dữ liệu mẫu? Mọi chỉnh sửa sẽ mất.')){D=SEED();save();render()}}
+function del(id){if(!can())return;const i=D[cur].find(x=>x.id===id);if(i&&confirm('Xóa hạng mục "'+i.name+'"?')){D[cur]=D[cur].filter(x=>x.id!==id);logAction('Xóa hạng mục',i.name,cur);save();if(curItem)go(cur);else render()}}
+function resetData(){if(!can())return;if(confirm('Khôi phục toàn bộ dữ liệu mẫu? Mọi chỉnh sửa sẽ mất.')){D=SEED();AUDIT=[];logAction('Khởi tạo lại dữ liệu mẫu','Admin khôi phục dữ liệu mẫu');save();render()}}
+
+function addAttachment(iid,gid){
+ if(!can())return;const g=gs(iid,gid);if(!g)return;
+ const url=prompt('Dán liên kết tệp/ảnh đã tải lên kho lưu trữ (Firebase Storage/Drive):');if(!url)return;
+ if(!/^https:\/\/|^http:\/\//i.test(url)){alert('Liên kết phải bắt đầu bằng http:// hoặc https://');return}
+ const name=prompt('Tên tài liệu hoặc mô tả ảnh:',url.split('/').pop())||'Tệp đính kèm';
+ const type=/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)?'image':'file';
+ g.attachments=g.attachments||[];g.attachments.push({url,name,type,addedAt:new Date().toISOString()});
+ logAction('Đính kèm tài liệu',g.name+' — '+name,cur,D[cur].find(x=>x.id===iid)?.name);save();refresh();
+}
+function removeAttachment(iid,gid,index){
+ if(!can())return;const g=gs(iid,gid);if(!g||!g.attachments||!confirm('Gỡ liên kết tài liệu này?'))return;
+ const a=g.attachments.splice(index,1)[0];logAction('Gỡ tài liệu',a.name||a.url,cur,D[cur].find(x=>x.id===iid)?.name);save();refresh();
+}
+function exportXlsxAll(){
+ const wb=XLSX.utils.book_new();
+ P.forEach(p=>{const rows=[];(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>rows.push({'Dự án':p.name,'Hạng mục':i.name,'Giám sát':svn(i.sup),'Bước':g.name,'Đầu mối':svn(g.lead),'Bắt đầu dự kiến':fd(g.startDate),'Deadline':fd(g.due),'Ngày hoàn thành thực tế':fd(g.completedAt),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Thực tế':g.done,'Còn thiếu':Math.max(0,g.plan-g.done),'% hoàn thành':sp(g),'Trạng thái':sst(g)[0],'Ghi chú':g.note||i.note||''})));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),p.name.slice(0,31).replace(/[\\\/?*\[\]:]/g,''));});
+ const logs=AUDIT.map(a=>({'Thời gian':new Date(a.at).toLocaleString('vi-VN'),'Người thực hiện':a.actor,'Hành động':a.action,'Dự án':a.project,'Hạng mục':a.item,'Chi tiết':a.detail}));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(logs),'Nhat ky');
+ XLSX.writeFile(wb,'bao-cao-tong-hop-tien-do-phu-quoc.xlsx');
+}
+function printReport(){
+ const rows=P.map(p=>`<h2>${esc(p.name)}</h2><table><thead><tr><th>Hạng mục</th><th>Bước</th><th>Bắt đầu KH</th><th>Deadline</th><th>Hoàn thành TT</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead><tbody>${(D[p.id]||[]).flatMap(i=>i.stages.map(g=>`<tr><td>${esc(i.name)}</td><td>${esc(g.name)}</td><td>${fd(g.startDate)}</td><td>${fd(g.due)}</td><td>${fd(g.completedAt)}</td><td>${sp(g)}%</td><td>${sst(g)[0]}</td></tr>`)).join('')}</tbody></table>`).join('');
+ const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép pop-up để xuất PDF.');return}
+ w.document.write(`<!doctype html><html lang="vi"><meta charset="utf-8"><title>Báo cáo tiến độ thi công Phú Quốc</title><style>body{font:12px Arial,sans-serif;color:#222;padding:20px}h1{color:#d51b2b}h2{margin-top:24px;color:#941316}table{width:100%;border-collapse:collapse;margin:8px 0 20px}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#fbe8e9}small{color:#666}@media print{button{display:none}}</style><h1>BÁO CÁO TỔNG HỢP TIẾN ĐỘ THI CÔNG PHÚ QUỐC</h1><small>Thời điểm xuất: ${new Date().toLocaleString('vi-VN')}</small>${rows}<button onclick="window.print()">In / Lưu PDF</button></html>`);
+ w.document.close();
+}
+function backupJSON(){
+ const payload={schemaVersion:2,exportedAt:new Date().toISOString(),D,SV,PS,AUDIT};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sao-luu-tien-do-phu-quoc-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restoreJSON(file){
+ if(!can()){alert('Chỉ Admin được khôi phục dữ liệu.');return}
+ if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{const o=JSON.parse(reader.result);if(!o.D||!o.SV||!o.PS)throw new Error('Thiếu cấu trúc dữ liệu dự án/giám sát.');
+  if(!confirm('Khôi phục sẽ thay thế dữ liệu hiện tại. Bạn đã sao lưu dữ liệu mới nhất chưa?'))return;
+  D=o.D;SV=o.SV;PS=o.PS;AUDIT=Array.isArray(o.AUDIT)?o.AUDIT:[];
+  ensureTrackingStages();logAction('Khôi phục dữ liệu từ JSON','Khôi phục bản sao lưu');save();alert('Đã nạp dữ liệu từ file.');route();
+ }catch(e){alert('Không thể khôi phục: '+e.message)}};
+ reader.readAsText(file);
+}
+
 function exportXlsx(){const wb=XLSX.utils.book_new();
- P.forEach(p=>{const rows=[];D[p.id].forEach(i=>i.stages.forEach(g=>rows.push({'Hạng mục':i.name,'Giám sát phụ trách':svn(i.sup),'Bước thực hiện':g.name,'Đầu mối':svn(g.lead),'Deadline':fd(g.due),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Lũy kế':g.done,'% bước':sp(g),'Trạng thái':sst(g)[0],'% hạng mục':pct(i),'Ghi chú bước':g.note||'','Ghi chú hạng mục':i.note||''})));
+ P.forEach(p=>{const rows=[];D[p.id].forEach(i=>i.stages.forEach(g=>rows.push({'Hạng mục':i.name,'Giám sát phụ trách':svn(i.sup),'Bước thực hiện':g.name,'Đầu mối':svn(g.lead),'Bắt đầu dự kiến':fd(g.startDate),'Deadline':fd(g.due),'Ngày hoàn thành thực tế':fd(g.completedAt),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Lũy kế':g.done,'% bước':sp(g),'Trạng thái':sst(g)[0],'% hạng mục':pct(i),'Ghi chú bước':g.note||'','Ghi chú hạng mục':i.note||''})));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),p.name.slice(0,31).replace(/[\\\/?*\[\]:]/g,''))});
  XLSX.writeFile(wb,'tien-do-thi-cong-phu-quoc.xlsx')}
 
