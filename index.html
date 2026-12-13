@@ -338,19 +338,21 @@ function home(){
  const all=P.flatMap(p=>D[p.id].map(i=>({...i,project:p})));
  const total=all.length,complete=all.filter(i=>pct(i)>=100).length,lateN=all.filter(i=>st(i)[1]==='t-late').length,active=all.filter(i=>pct(i)>0&&pct(i)<100).length;
  const projectCards=P.map((p,idx)=>{
-  const items=D[p.id]||[],n=items.length,done=items.filter(i=>pct(i)>=100).length;
-  const doing=items.filter(i=>pct(i)>0&&pct(i)<100).length;
-  const lateCount=items.filter(i=>i.stages.some(late)).length;
-  const todo=Math.max(0,n-done-doing);
-  const avg=n?Math.round(items.reduce((v,i)=>v+pct(i),0)/n):0;
-  const deadlines=items.flatMap(i=>i.stages.filter(g=>g.status!=='done'&&g.due).map(g=>g.due)).sort();
+  const items=D[p.id]||[],n=items.length,stages=items.flatMap(i=>i.stages||[]),sn=stages.length;
+  // Count each tracked work stage by its actual status/progress, rather than parent-item average.
+  const done=stages.filter(g=>g.status==='done'||sp(g)>=100).length;
+  const doing=stages.filter(g=>(g.status==='doing'||sp(g)>0)&&g.status!=='done'&&sp(g)<100).length;
+  const todo=Math.max(0,sn-done-doing);
+  const lateCount=stages.filter(late).length;
+  const avg=sn?Math.round(stages.reduce((v,g)=>v+sp(g),0)/sn):0;
+  const deadlines=stages.filter(g=>g.status!=='done'&&g.due).map(g=>g.due).sort();
   const next=deadlines.length?fd(deadlines[0]):'Chưa thiết lập';
-  const status=lateCount?'Có hạng mục trễ hạn':done===n&&n?'Đã hoàn thành':'Đang triển khai';
-  return {label:p.name,value:avg+'%',sub:`${done}/${n} hạng mục hoàn thành • ${status}`,icon:p.ic,data:[done,doing,todo],colors:['#10a77b','#159bd0','#e9eef0'],project:p,next,lateCount};
+  const status=lateCount?'Có hạng mục trễ hạn':done===sn&&sn?'Đã hoàn thành':'Đang triển khai';
+  return {label:p.name,value:avg+'%',sub:`${done}/${sn} công việc hoàn thành • ${status}`,icon:p.ic,data:[done,doing,todo],colors:['#ed1d30','#e59231','#f5c95b'],project:p,next,lateCount,stageTotal:sn};
  });
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
- $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i>Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa bắt đầu</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
- projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang thực hiện','Chưa bắt đầu'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} hạng mục`}}}}});dashCharts.push(c)});
+ $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i >Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa làm</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
+ projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang làm','Chưa làm'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} hạng mục`}}}}});dashCharts.push(c)});
  const todayItems=all.flatMap(i=>i.stages.filter(g=>g.due===today()||late(g)).map(g=>({i,g})) ).slice(0,12);
  $('todayList').innerHTML=todayItems.length?todayItems.map(({i,g})=>`<div class="dashline project-mini" onclick="go('${i.project.id}')"><span class="dashicon">${late(g)?'!':'◷'}</span><div><b>${esc(i.name)} — ${esc(g.name)}</b><span>${esc(i.project.name)} • ${late(g)?'Quá hạn':'Đến hạn hôm nay'}</span></div></div>`).join(''):'<div class="dashline"><span class="dashicon">✓</span><div><b>Chưa có công việc đến hạn hôm nay</b><small>Không có hạng mục cần xử lý gấp.</small></div></div>';
  const history=all.filter(i=>i.note||i.stages.some(g=>g.status==='done'||g.status==='doing')).sort((a,b)=>pct(b)-pct(a)).slice(0,10);
