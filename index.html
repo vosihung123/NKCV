@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="light">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tiến độ thi công PLG</title>
+<title>PLG | Báo cáo điều hành dự án</title>
 <meta name="claude:search" content="Web theo dõi tiến độ thi công PLG với 4 thẻ dự án: Apec, đường DT975, đường LRT và sân bay. Có đăng nhập hai nhóm Quản lý và Admin, biểu đồ % hoàn thành, bảng hạng mục và xuất Excel. Giao diện đỏ đô và vàng kim theo mẫu  Fleet.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -134,6 +134,12 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 #controlTools button{white-space:nowrap}
 .srow input[type=date]{font-size:14px;min-width:135px;flex:1 1 135px}
 @media(max-width:700px){#controlTools .row{align-items:stretch}#controlTools button{flex:1 1 44%}}
+
+/* Executive dashboard – báo cáo dành cho Giám đốc */
+.exec-panel{display:grid;gap:13px}.exec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.exec-head h3{margin:4px 0;color:#263a42;font-size:19px}.exec-updated{font-size:12px;color:#71818a;background:#fff;border:1px solid #e3e9ec;border-radius:8px;padding:8px 10px;white-space:nowrap}.exec-summary{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.exec-summary-card{background:#fff;border:1px solid #e3e9ec;border-radius:10px;padding:13px 15px;min-width:0}.exec-summary-card .label{font-size:12px;color:#73818a;font-weight:700}.exec-summary-card .value{font-size:25px;font-weight:800;color:#263a42;margin-top:4px}.exec-summary-card .detail{font-size:12px;color:#87949a;margin-top:2px}.exec-summary-card.primary{background:#7F0F1B;color:#fff;border-color:#7F0F1B}.exec-summary-card.primary .label,.exec-summary-card.primary .detail{color:#f3dce0}.exec-summary-card.primary .value{color:#fff}.exec-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:12px}.exec-box{background:#fff;border:1px solid #e3e9ec;border-radius:10px;padding:14px;min-width:0}.exec-box-title{font-size:14px;font-weight:800;color:#43565e;margin-bottom:10px}.exec-chart{height:285px;position:relative}.exec-risk-list{display:grid;gap:7px;max-height:285px;overflow:auto}.exec-risk{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px;border:1px solid #edf0f2;border-radius:8px}.exec-risk .risk-ic{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:#fff1e5;color:#b45309;font-weight:800}.exec-risk b{display:block;font-size:13px;color:#354951}.exec-risk small{display:block;color:#87949a;font-size:12px;margin-top:3px}.exec-risk.good .risk-ic{background:#e8f5ef;color:#08784f}.exec-table-box{padding-bottom:10px}.exec-table{min-width:850px}.exec-table th{font-size:11px;white-space:nowrap}.exec-table td{font-size:13px}.variance-neg{color:#b42318;font-weight:800}.variance-pos{color:#08784f;font-weight:800}.exec-status{font-size:11px;font-weight:800;border-radius:20px;padding:4px 7px;background:#e8f5ef;color:#08784f;white-space:nowrap}.exec-status.warn{background:#fff1e5;color:#b45309}.exec-status.bad{background:#feeceb;color:#b42318}.exec-note{background:#fff9e9;border-left:4px solid #e0a526;padding:12px 14px;border-radius:7px;font-size:13px;color:#67521e;line-height:1.6}.exec-note b{color:#503b0d}
+@media(max-width:900px){.exec-grid{grid-template-columns:1fr}.exec-summary{grid-template-columns:1fr 1fr}.exec-summary-card.primary{grid-column:1/-1}}
+@media(max-width:700px){.exec-head{display:block}.exec-updated{display:inline-block;margin-top:8px}.exec-summary{grid-template-columns:1fr 1fr;gap:7px}.exec-summary-card{padding:10px}.exec-summary-card .value{font-size:21px}.exec-chart{height:250px}.exec-grid{gap:8px}.exec-box{padding:10px}}
+
 </style>
 
 
@@ -144,17 +150,27 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 <aside id="sideNav"><div class="sidebrand"><strong>PLG</strong><small>PROJECT CONTROL</small></div><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:13px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc • PLG</div></aside>
 <header id="hdr">
  <div class="top">
-  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">Tiến độ thi công PLG</span></div><div class="sub" id="hsub"></div></button>
-  <div class="user"><span class="pill" id="who">👤 Quản lý</span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">🛡️ Admin</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát Admin</button></div>
+  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">PLG • BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
+  <div class="user"><span class="pill" id="who">👤 Giám đốc • Chỉ xem</span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">✎ Cập nhật</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát chế độ cập nhật</button></div>
  </div>
 </header>
 
 <div id="bn" class="hide" style="background:#fef3c7;color:#92400e;font-size:14px;font-weight:600;padding:8px 16px;text-align:center"></div>
 <main id="app">
  <section id="home" style="display:grid;gap:14px">
-  <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Tổng quan tiến độ thi công</h2><div class="mute">Chọn trực tiếp một dự án bên dưới để xem báo cáo và điều hành chi tiết</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
-  <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Bấm vào biểu đồ hoặc thẻ dự án để mở trang theo dõi</span></div><span class="project-count" id="pkCount"></span></div>
+  <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
+  <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
   <div class="stats" id="kpi"></div>
+  <section class="exec-panel">
+   <div class="exec-head"><div><span class="eyebrow">PROJECT CONTROL / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
+   <div class="exec-summary" id="execSummary"></div>
+   <div class="exec-grid">
+    <div class="exec-box"><div class="exec-box-title">Kế hoạch và thực tế theo dự án</div><div class="exec-chart"><canvas id="execCompareChart"></canvas></div></div>
+    <div class="exec-box"><div class="exec-box-title">Danh sách cần Giám đốc lưu ý</div><div id="execRisks" class="exec-risk-list"></div></div>
+   </div>
+   <div class="exec-box exec-table-box"><div class="exec-box-title">Bảng tổng hợp điều hành</div><div class="tw"><table class="exec-table"><thead><tr><th>Dự án</th><th>KH (%)</th><th>TT (%)</th><th>Chênh lệch</th><th>Bước trễ hạn</th><th>Vướng mắc mở</th><th>Đánh giá</th></tr></thead><tbody id="execProjectRows"></tbody></table></div></div>
+   <div class="exec-note" id="execNote"></div>
+  </section>
   <div class="dashstats" id="dashStats"></div>
   <div id="svsum" class="card"></div>
   <div class="dashbottom">
@@ -230,9 +246,9 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 
 <dialog id="dlgLogin" style="width:min(420px,94vw)">
  <form id="fLogin" style="margin:0">
-  <h3 style="margin:0 0 8px;color:var(--red)">Công cụ Admin</h3>
-  <div class="mute">Nhập mật khẩu để cập nhật tiến độ và thông tin giám sát.</div>
-  <label for="adminPass">Mật khẩu Admin</label><input id="adminPass" type="password" required autocomplete="current-password">
+  <h3 style="margin:0 0 8px;color:var(--red)">Khu vực cập nhật của Trợ lý Giám đốc</h3>
+  <div class="mute">Đăng nhập quyền Trợ lý Giám đốc để cập nhật tiến độ và dữ liệu dự án.</div>
+  <label for="adminPass">Mật khẩu Trợ lý Giám đốc</label><input id="adminPass" type="password" required autocomplete="current-password">
   <div class="err" id="adminErr"></div>
   <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" onclick="dlgLogin.close()">Hủy</button><button class="btn">Đăng nhập</button></div>
  </form>
@@ -240,7 +256,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 
 <script>
 if(window.Chart)Chart.defaults.font.size=14;
-const KEY='pq-tiendo-v5',ACC={manager:{n:'Quản lý'},admin:{n:'Admin'}};
+const KEY='pq-tiendo-v5',ACC={manager:{n:'Giám đốc • Chỉ xem'},admin:{n:'Trợ lý Giám đốc • Cập nhật'}};
 const can=()=>role==='admin';
 const P=[
  {id:'apec',ic:'🏨',name:'Dự án Apec',desc:'Tổ hợp dự án Apec tại Phú Quốc — hạ tầng và cảnh quan.'},
@@ -349,7 +365,7 @@ const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.get
 const chartStageLabel=g=>[g.name,'Hạn: '+fd(g.due),'Xong: '+(g.completedAt?fd(g.completedAt):'—')];
 const nf=n=>Number(n).toLocaleString('vi-VN');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function actorName(){return 'Admin'}
+function actorName(){return role==='admin'?'Trợ lý Giám đốc':'Giám đốc'}
 function logAction(action,detail,project=cur,item=''){
  const p=P.find(x=>x.id===project);
  AUDIT.push({id:uid(),at:new Date().toISOString(),actor:actorName(),action,detail:String(detail||''),project:p?p.name:'Toàn hệ thống',item:item||''});
@@ -378,7 +394,7 @@ function openItem(id){location.hash=cur+'-'+id;route()}
 function refresh(){curItem?renderItem():render()}
 window.addEventListener('hashchange',route);
 
-let dashCharts=[];
+let dashCharts=[],execCompareChart=null;
 function home(){
  svSummary();
  const all=P.flatMap(p=>D[p.id].map(i=>({...i,project:p})));
@@ -401,6 +417,24 @@ function home(){
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
  $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i >Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa làm</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
  projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang làm','Chưa làm'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} bước`}}}}});dashCharts.push(c)});
+ // Phân tích điều hành: số liệu lấy trực tiếp từ kế hoạch và khối lượng lũy kế hiện có.
+ const projectAnalysis=P.map(p=>{
+  const items=D[p.id]||[],stages=items.flatMap(i=>i.stages||[]),actual=wavg(stages,sp),plan=wavg(stages,spl);
+  const lateStages=stages.filter(late),issues=items.reduce((n,i)=>n+(i.issues||[]).filter(x=>x.status!=='done').length,0);
+  const gap=Math.round((actual-plan)*10)/10;
+  return {p,items,stages,actual,plan,gap,late:lateStages.length,issues,complete:items.filter(i=>pct(i)>=100).length};
+ });
+ const gap=Math.round((kPct-kPl)*10)/10;
+ const latest=AUDIT.length?AUDIT.reduce((a,b)=>!a||b.at>a.at?b:a,null):null;
+ $('execUpdated').textContent=latest?'Cập nhật gần nhất: '+new Date(latest.at).toLocaleString('vi-VN'):'Chưa ghi nhận nhật ký cập nhật';
+ $('execSummary').innerHTML=`<div class="exec-summary-card primary"><div class="label">TIẾN ĐỘ TOÀN DANH MỤC</div><div class="value">${kPct.toFixed(1)}%</div><div class="detail">Kế hoạch ${kPl.toFixed(1)}% • ${gap<0?'Chậm '+Math.abs(gap).toFixed(1):gap>0?'Vượt '+gap.toFixed(1):'Bám sát'} điểm phần trăm</div></div><div class="exec-summary-card"><div class="label">HẠNG MỤC HOÀN THÀNH</div><div class="value">${complete}/${total}</div><div class="detail">${active} đang triển khai • ${total-complete-active} chưa bắt đầu</div></div><div class="exec-summary-card"><div class="label">ĐIỂM CẦN QUAN TÂM</div><div class="value">${kLate} <span style="font-size:13px;font-weight:600">bước trễ hạn</span></div><div class="detail">${kIs} vướng mắc mở • ${kSoon} bước đến hạn trong 7 ngày</div></div>`;
+ if(execCompareChart)execCompareChart.destroy();
+ execCompareChart=new Chart($('execCompareChart'),{type:'bar',data:{labels:projectAnalysis.map(x=>x.p.name.replace(/^Dự án /i,'')),datasets:[{label:'Kế hoạch',data:projectAnalysis.map(x=>x.plan),backgroundColor:'#d7a83d',borderRadius:5},{label:'Thực tế',data:projectAnalysis.map(x=>x.actual),backgroundColor:'#8d1724',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#edf0f2'}},y:{grid:{display:false}}},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+Number(c.raw).toFixed(1)+'%'}}}}});
+ $('execProjectRows').innerHTML=projectAnalysis.map(x=>{const cls=x.gap< -0.05?'variance-neg':x.gap>0.05?'variance-pos':'';const status=x.late>0?'Cần tập trung':x.gap< -5?'Chậm kế hoạch':x.complete===x.items.length&&x.items.length?'Hoàn thành':'Theo dõi';const sc=x.late>0?'bad':x.gap< -5?'warn':'';return `<tr><td><b>${esc(x.p.name)}</b><div class="mute">${x.complete}/${x.items.length} hạng mục xong</div></td><td>${x.plan.toFixed(1)}%</td><td><b>${x.actual.toFixed(1)}%</b></td><td class="${cls}">${x.gap>0?'+':''}${x.gap.toFixed(1)} đpt</td><td>${x.late}</td><td>${x.issues}</td><td><span class="exec-status ${sc}">${status}</span></td></tr>`}).join('');
+ const risks=projectAnalysis.filter(x=>x.late||x.issues||x.gap< -5).sort((a,b)=>(b.late*3+b.issues*2+Math.max(0,-b.gap))-(a.late*3+a.issues*2+Math.max(0,-a.gap))).slice(0,6);
+ $('execRisks').innerHTML=risks.length?risks.map(x=>`<div class="exec-risk"><span class="risk-ic">!</span><div><b>${esc(x.p.name)}${x.gap< -0.05?' • Chậm '+Math.abs(x.gap).toFixed(1)+' điểm':''}</b><small>${x.late} bước trễ hạn • ${x.issues} vướng mắc đang mở • ${x.complete}/${x.items.length} hạng mục hoàn thành</small></div></div>`).join(''):'<div class="exec-risk good"><span class="risk-ic">✓</span><div><b>Chưa phát hiện điểm nóng nổi bật</b><small>Không có dự án trễ hạn hoặc chậm kế hoạch trên 5 điểm theo dữ liệu hiện tại.</small></div></div>';
+ const worst=projectAnalysis.slice().sort((a,b)=>a.gap-b.gap)[0];
+ $('execNote').innerHTML=`<b>Nhận định điều hành:</b> Toàn danh mục đang đạt <b>${kPct.toFixed(1)}%</b> so với kế hoạch <b>${kPl.toFixed(1)}%</b>. ${gap<0?'Tiến độ đang thấp hơn kế hoạch '+Math.abs(gap).toFixed(1)+' điểm phần trăm.':'Tiến độ đang bám sát hoặc vượt kế hoạch '+gap.toFixed(1)+' điểm phần trăm.'} ${worst?`Dự án có chênh lệch bất lợi lớn nhất hiện tại: <b>${esc(worst.p.name)}</b> (${worst.gap.toFixed(1)} điểm).`:''} Đề nghị rà soát các bước trễ hạn, vướng mắc đang mở và cập nhật nguyên nhân/biện pháp xử lý trước kỳ báo cáo tiếp theo. <span style="display:block;margin-top:4px">Lưu ý: đây là đánh giá theo dữ liệu tiến độ đang nhập; hệ thống hiện chưa có Baseline được phê duyệt, chi phí thực tế và dữ liệu lịch sử đủ để tính xu hướng hoặc dự báo ngày hoàn thành.</span>`;
  const todayItems=all.flatMap(i=>i.stages.filter(g=>g.status!=='done'&&g.due&&(g.due<=addDays(today(),7))).map(g=>({i,g}))).sort((a,b)=>a.g.due.localeCompare(b.g.due)).slice(0,15);
  $('todayList').innerHTML=todayItems.length?todayItems.map(({i,g})=>`<div class="dashline project-mini" onclick="go('${i.project.id}')"><span class="dashicon">${late(g)?'!':'◷'}</span><div><b>${esc(i.name)} — ${esc(g.name)}</b><span>${esc(i.project.name)} • ${(()=>{const n=dleft(g.due);return n<0?'Quá '+(-n)+' ngày':n===0?'Đến hạn hôm nay':'Còn '+n+' ngày'})()} • ${esc(svn(g.lead||i.sup)||'Chưa gán')}</span></div></div>`).join(''):'<div class="dashline"><span class="dashicon">✓</span><div><b>Chưa có công việc đến hạn hôm nay</b><small>Không có hạng mục cần xử lý gấp.</small></div></div>';
  const history=AUDIT.slice(-12).reverse();
