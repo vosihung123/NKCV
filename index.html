@@ -11,6 +11,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 :root{--bg:#F8F7F5;--card:#fff;--ink:#111827;--mute:#64748b;--line:#E5E7EB;--red:#9E1422;--red2:#7F0F1B;--gold:#F5C542;--soft:#FDF2F3;--ok:#059669;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -149,6 +151,11 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .svname{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:var(--red);text-align:left;text-decoration:underline;text-underline-offset:3px}.svdetail{background:#faf7f7}.svitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #eadfe0;border-radius:8px;padding:9px 12px;margin:5px 0;font:inherit;color:inherit}.svitem>span:first-child{flex:1}.svitem small{display:block;color:#84939a}.svitem:hover{border-color:#B5303C}
 @media screen and (min-width:701px){.treerow .sidebtn{padding-left:8px;padding-right:8px;gap:10px;font-size:17px}}
 @media screen and (max-width:700px){.sidemenu{display:block;background:none;border:0;color:#fff;font-size:28px;padding:8px}#sideNav:not(.open) .treetog,#sideNav:not(.open) .treekids{display:none}#sideNav.open{width:min(300px,86vw);box-shadow:0 0 0 100vw #0006}#sideNav.open .stxt{display:inline}#sideNav.open .sidebtn{justify-content:flex-start}}
+/* Bản đồ dự án */
+#pmap{height:420px;border-radius:9px;overflow:hidden;background:#e8eef0;position:relative;z-index:0;isolation:isolate}
+.pin span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #9E1422;box-shadow:0 2px 6px #0005;font-size:19px}
+#mapLinks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}#mapLinks a{color:var(--red);font-weight:700}
+@media(max-width:700px){#pmap{height:340px}#pmap .leaflet-tooltip{font-size:11px;padding:3px 5px}}
 </style>
 
 
@@ -170,6 +177,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
   <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
   <div class="dashstats" id="dashStats"></div>
+  <div class="card" id="mapCard"><div class="eyebrow">Bản đồ vị trí dự án — Phú Quốc</div><div class="mute" id="mapHint" style="margin:4px 0 10px"></div><div id="pmap"></div><div id="mapLinks"></div></div>
   <div class="stats" id="kpi"></div>
   <section class="exec-panel">
    <div class="exec-head"><div><span class="eyebrow">QUẢN LÝ TIẾN ĐỘ / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
@@ -409,8 +417,29 @@ function openItem(id){location.hash=cur+'-'+id;route()}
 function refresh(){curItem?renderItem():render()}
 window.addEventListener('hashchange',route);
 
+// Bản đồ vị trí dự án (toạ độ mặc định chỉ là gần đúng)
+const MAP_POS={apec:[10.055,104.017],dt975:[10.105,104.022],lrt:[10.130,103.992],airport:[10.170,103.993]};
+let pmap=null,pmarks=null,mapKey='';
+const mapPos=(p,i)=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)?[p.lat,p.lng]:MAP_POS[p.id]||[10.22+i*.006,103.96];
+function renderMap(){
+ const edit=role==='admin';
+ $('mapHint').textContent='Vị trí gần đúng. '+(edit?'Kéo biểu tượng để chỉnh lại cho đúng, vị trí sẽ được lưu.':'Bấm vào biểu tượng để mở dự án.');
+ $('mapLinks').innerHTML=P.map((p,i)=>`<a href="https://www.google.com/maps?q=${mapPos(p,i).join(',')}" target="_blank" rel="noopener">${esc(p.ic)} ${esc(p.name)} ↗</a>`).join('');
+ if(!window.L){$('pmap').innerHTML='<div class="mute" style="padding:16px">Không tải được bản đồ (cần có mạng). Dùng các liên kết Google Maps bên dưới.</div>';return}
+ if(!pmap){$('pmap').innerHTML='';pmap=L.map('pmap',{scrollWheelZoom:false});
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bản đồ © Esri'}).addTo(pmap);pmarks=L.layerGroup().addTo(pmap)}
+ pmap.invalidateSize();pmarks.clearLayers();
+ const pts=P.map((p,i)=>{const at=mapPos(p,i);
+  const m=L.marker(at,{draggable:edit,title:p.name,icon:L.divIcon({className:'pin',html:'<span>'+esc(p.ic)+'</span>',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(pmarks);
+  m.bindTooltip(esc(p.name.replace(/^Dự án /i,'').replace(/^./,c=>c.toUpperCase()))+(innerWidth<=700?'':' • '+avg(D[p.id]||[])+'%'),{permanent:true,direction:i%2?'right':'left',offset:[i%2?18:-18,0]});
+  m.on('click',()=>go(p.id));
+  m.on('dragend',()=>{if(!can())return;const q=m.getLatLng();p.lat=+q.lat.toFixed(5);p.lng=+q.lng.toFixed(5);logAction('Cập nhật vị trí dự án',p.lat+', '+p.lng,p.id);save();renderMap()});
+  return at});
+ const key=P.map(p=>p.id).join();
+ if(pts.length&&key!==mapKey){mapKey=key;pmap.fitBounds(pts,{padding:[50,50],maxZoom:13})}
+}
 let dashCharts=[],execCompareChart=null;
-function home(){
+function home(){setTimeout(renderMap,0);
  svSummary();
  const all=P.flatMap(p=>D[p.id].map(i=>({...i,project:p})));
  const total=all.length,complete=all.filter(i=>pct(i)>=100).length,lateN=all.filter(i=>st(i)[1]==='t-late').length,active=all.filter(i=>pct(i)>0&&pct(i)<100).length;
