@@ -169,6 +169,10 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 @media(max-width:700px){#mapCard{right:8px;bottom:8px;width:220px}#mapCard #pmap{height:150px}#home{padding-bottom:70px}}
 @media(max-width:700px){#mapCard[data-mode=big]{width:calc(100vw - 86px);padding:8px}}
 @media print{#mapCard{display:none}}
+/* 3 biểu đồ khối lượng mỗi dự án */
+#dashStats{grid-template-columns:repeat(2,minmax(0,1fr))}#dashStats .dashcard{display:flex;flex-direction:column;justify-content:flex-start}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}.trioname{font-weight:800;font-size:14px;color:#43565e;margin-bottom:6px}.triobox{height:100px;position:relative}.triobox>b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:#243b44;pointer-events:none}.trionum{font-size:13px;color:#73818a;line-height:1.5;margin-top:6px}.trionum b{color:#243b44}
+@media(max-width:700px){#dashStats{grid-template-columns:minmax(0,1fr)}.triobox{height:76px}.triobox>b{font-size:14px}.trionum{font-size:12px}}
 </style>
 
 
@@ -455,6 +459,9 @@ function renderMap(){
  const key=P.map(p=>p.id).join();
  if(pts.length&&key!==mapKey){mapKey=key;pmap.fitBounds(pts,{padding:mapMode==='big'?[50,50]:[20,20],maxZoom:13})}
 }
+const WORKS=[['Làm mặt bằng','Mặt bằng','m²'],['Thi công cây lớn','Cây lớn','cây'],['Thi công cây bụi','Cây bụi','m²']];
+const fmtQty=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
+function workData(pid){return WORKS.map(([name,label,unit])=>{let plan=0,done=0;(D[pid]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(g.name!==name)return;const q=Math.max(0,+g.plan||0);plan+=q;done+=Math.min(q,Math.max(0,+g.done||0))}));return {label,unit,plan,done,pct:plan?Math.round(done/plan*100):0}})}
 let dashCharts=[],execCompareChart=null;
 function home(){setTimeout(renderMap,0);
  svSummary();
@@ -476,8 +483,8 @@ function home(){setTimeout(renderMap,0);
   return {label:p.name,value:avg+'%',sub:`${done}/${sn} công việc hoàn thành • ${status}`,icon:p.ic,data:[done,doing,todo],colors:['#9E1422','#E0A526','#D6D3D1'],project:p,next,lateCount,stageTotal:sn};
  });
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
- $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="donutbox"><canvas id="dashChart${i}"></canvas></div><div class="dashlegend"><span><i style="background:${x.colors[0]}"></i>Hoàn thành</span><span><i style="background:${x.colors[1]}"></i >Đang làm</span><span><i style="background:${x.colors[2]}"></i>Chưa làm</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
- projectCards.forEach((x,i)=>{const c=new Chart($('dashChart'+i),{type:'doughnut',data:{labels:['Hoàn thành','Đang làm','Chưa làm'],datasets:[{data:x.data.some(v=>v>0)?x.data:[1],backgroundColor:x.colors,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} bước`}}}}});dashCharts.push(c)});
+ $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="trio">${workData(x.project.id).map((w,j)=>`<div><div class="trioname">${w.label}</div><div class="triobox"><canvas id="dashChart${i}_${j}"></canvas><b>${w.plan?w.pct+'%':'—'}</b></div><div class="trionum">${w.plan?`Đã: <b>${fmtQty(w.done)}</b><br>Chưa: <b>${fmtQty(w.plan-w.done)}</b><br>${esc(w.unit)}`:'Chưa có khối lượng'}</div></div>`).join('')}</div><div class="dashlegend"><span><i style="background:#9E1422"></i>Đã thi công</span><span><i style="background:#D6D3D1"></i>Chưa thi công</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
+ projectCards.forEach((x,i)=>workData(x.project.id).forEach((w,j)=>dashCharts.push(new Chart($('dashChart'+i+'_'+j),{type:'doughnut',data:{labels:['Đã thi công','Chưa thi công'],datasets:[{data:w.plan?[w.done,w.plan-w.done]:[0,1],backgroundColor:['#9E1422','#D6D3D1'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{enabled:false}}}}))));
  // Phân tích điều hành: số liệu lấy trực tiếp từ kế hoạch và khối lượng lũy kế hiện có.
  const projectAnalysis=P.map(p=>{
   const items=D[p.id]||[],stages=items.flatMap(i=>i.stages||[]),actual=wavg(stages,sp),plan=wavg(stages,spl);
