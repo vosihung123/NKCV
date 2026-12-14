@@ -173,6 +173,9 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 #dashStats{grid-template-columns:repeat(2,minmax(0,1fr))}#dashStats .dashcard{display:flex;flex-direction:column;justify-content:flex-start}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}.trioname{font-weight:800;font-size:14px;color:#43565e;margin-bottom:6px}.triobox{height:100px;position:relative}.triobox>b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;color:#243b44;pointer-events:none}.trionum{font-size:13px;color:#73818a;line-height:1.5;margin-top:6px}.trionum b{color:#243b44}
 @media(max-width:700px){#dashStats{grid-template-columns:minmax(0,1fr)}.triobox{height:76px}.triobox>b{font-size:14px}.trionum{font-size:12px}}
+.trio,.trio>span,.trioname,.trionum{display:block}.trio{display:grid}#ptrio{max-width:640px;margin:8px auto 0;text-align:center}#ptrio .dashlegend{justify-content:center}
+.ring{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;background:radial-gradient(closest-side,#fff 68%,transparent 70%),conic-gradient(#9E1422 var(--p),#D6D3D1 0)}.ring>b{font-size:16px;color:#243b44}
+#items .dashlegend{display:flex;margin:6px 0 0}@media(max-width:700px){.ring{width:68px;height:68px}.ring>b{font-size:13px}}
 </style>
 
 
@@ -229,9 +232,10 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
         </div>
    </div>
    <div class="stats" id="stats" style="margin-top:14px"></div>
+   <div id="ptrio"></div>
   </div>
   <div class="card">
-   <div class="row" style="margin-bottom:12px"><div class="eyebrow">Hạng mục — bấm vào thẻ để xem báo cáo chi tiết</div>
+   <div class="row" style="margin-bottom:12px"><div class="eyebrow">Phân khu — bấm vào thẻ để xem chi tiết 9 bước tiến độ</div>
     <select id="qs" onchange="render()" style="width:auto;padding:8px 10px;font-size:15px"></select><div style="min-width:200px;flex:0 1 280px"><input id="q" placeholder="Tìm hạng mục, người phụ trách..." oninput="render()" style="padding:8px 12px;font-size:15px"></div></div>
    <div class="row" id="qf" style="justify-content:flex-start;gap:8px;margin-bottom:12px"></div>
    <div class="items" id="items"></div>
@@ -461,7 +465,9 @@ function renderMap(){
 }
 const WORKS=[['Làm mặt bằng','Mặt bằng','m²'],['Thi công cây lớn','Cây lớn','cây'],['Thi công cây bụi','Cây bụi','m²']];
 const fmtQty=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
-function workData(pid){return WORKS.map(([name,label,unit])=>{let plan=0,done=0;(D[pid]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(g.name!==name)return;const q=Math.max(0,+g.plan||0);plan+=q;done+=Math.min(q,Math.max(0,+g.done||0))}));return {label,unit,plan,done,pct:plan?Math.round(done/plan*100):0}})}
+function workData(pid){return workOf(D[pid]||[])}
+function workOf(list){return WORKS.map(([name,label,unit])=>{let plan=0,done=0;list.forEach(i=>(i.stages||[]).forEach(g=>{if(g.name!==name)return;const q=Math.max(0,+g.plan||0);plan+=q;done+=Math.min(q,Math.max(0,+g.done||0))}));return {label,unit,plan,done,pct:plan?Math.round(done/plan*100):0}})}
+const trioHtml=list=>`<span class="trio">${workOf(list).map(w=>`<span><span class="trioname">${w.label}</span><span class="ring" style="--p:${w.plan?w.done/w.plan*100:0}%" role="img" aria-label="${w.label}: đã thi công ${w.pct}%"><b>${w.plan?w.pct+'%':'—'}</b></span><span class="trionum">${w.plan?`Đã: <b>${fmtQty(w.done)}</b><br>Chưa: <b>${fmtQty(w.plan-w.done)}</b><br>${esc(w.unit)}`:'Chưa có khối lượng'}</span></span>`).join('')}</span><span class="dashlegend"><span><i style="background:#9E1422"></i>Đã thi công</span><span><i style="background:#D6D3D1"></i>Chưa thi công</span></span>`;
 let dashCharts=[],execCompareChart=null;
 function home(){setTimeout(renderMap,0);
  svSummary();
@@ -521,9 +527,10 @@ function home(){setTimeout(renderMap,0);
 function render(){
  $('navHome').classList.remove('active');P.forEach(x=>$('nav-'+x.id).classList.toggle('active',x.id===cur));
  const p=P.find(x=>x.id===cur),items=D[cur],q=$('q').value.trim().toLowerCase();
- $('eb').textContent=ACC[role].n+' • Phòng TKDV ';$('pt').textContent=p.name;$('pd').textContent=p.desc;
+ $('eb').textContent=(role==='admin'?ACC[role].n+' • ':'')+'Phòng TKDV';$('pt').textContent=p.name;$('pd').textContent=p.desc;
  const done=items.filter(i=>pct(i)>=100).length,l=items.filter(i=>st(i)[1]==='t-late').length;
  $('stats').innerHTML=[['Số hạng mục',items.length],['Hoàn thành TB',avg(items)+'%'],['Đã hoàn thành',done],['Quá hạn',l]].map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div></div>`).join('');
+ $('ptrio').innerHTML=trioHtml(items);
  $('psv').innerHTML='👷 Giám sát phụ trách dự án: '+(PS[cur].length?PS[cur].map(x=>{const v=SV.find(y=>y.id===x)||{},ph=String(v.phone||'').replace(/[^0-9+]/g,'');return '<b>'+esc(v.name||'')+'</b>'+(ph?' <a href="tel:'+ph+'">📞</a> <a href="https://zalo.me/'+ph+'" target="_blank" rel="noopener">Zalo</a>':'')}).join(' • '):'<b style="color:var(--bad)">Chưa phân công</b>');
  const qsv=$('qs').value;$('qs').innerHTML='<option value="">Tất cả giám sát</option><option value="none">Chưa gán</option>'+SV.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');$('qs').value=qsv;
 const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7 ngày)'],['none','Chưa gán giám sát']];
@@ -531,7 +538,8 @@ const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7
  const list=items.filter(i=>(!q||(i.name+' '+svn(i.sup)).toLowerCase().includes(q))&&(!qsv||(qsv==='none'?!i.sup:i.sup===qsv))&&qfOK(i));
  $('items').innerHTML=list.length?list.map(i=>{const t=st(i),v=pct(i),nd=i.stages.filter(g=>g.status==='done').length;return `<button class="it ic hm hm${items.indexOf(i)%6}" onclick="openItem('${i.id}')"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="font-size:16px">${esc(i.name)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
  <div class="mute" style="margin-top:4px">👷 ${i.sup?esc(svn(i.sup)):'<b style="color:var(--bad)">Chưa gán giám sát</b>'} • Hạn ${fd(endOf(i))}</div>
- <span class="kpis">${[['Thực tế',v+'%'],['Kế hoạch',plpct(i)+'%'],['Bước xong',nd+'/'+i.stages.length],['Bước quá hạn',i.stages.filter(late).length]].map(x=>`<span class="kp"><b>${x[1]}</b><small>${x[0]}</small></span>`).join('')}</span>
+ ${trioHtml([i])}
+ <div class="mute" style="margin-top:6px">Tổng tiến độ <b>${v}%</b> • Kế hoạch ${plpct(i)}% • ${nd}/${i.stages.length} bước xong • ${i.stages.filter(late).length} bước quá hạn</div>
  <div class="row mute" style="flex-wrap:nowrap"><span>${upTxt(i)}</span><b style="color:var(--red)">Xem báo cáo →</b></div></button>`}).join(''):'<div class="mute" style="padding:20px">Chưa có hạng mục phù hợp.</div>';
 }
 const qfOK=i=>qf===''||(qf==='late'?i.stages.some(late):qf==='soon'?i.stages.some(g=>g.status!=='done'&&g.due>=today()&&g.due<=addDays(today(),7)):!i.sup);
