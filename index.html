@@ -357,9 +357,11 @@ function addDt975P3(){const p=P.find(x=>x.id==='dt975');if(!p||p.boqP3||!D)retur
  if(a.some(i=>i.id==='dt975_p3'||/\bP3\b/i.test(i.name)))return;
  const stages=newStages().map((g,k)=>({...g,id:'dt975_p3_'+k}));
  const set=(name,o)=>Object.assign(stages.find(g=>g.name===name),o);
- set('Làm mặt bằng',{noQty:1});set('Thi công cây lớn',{plan:1293,done:655,status:'doing',note:'Gồm cây bóng mát 655 và cây bụi lớn, cây điểm 638'});set('Thi công cây bụi',{plan:32735,note:'Cây hoa thảm, cây phủ mặt'});
+ set('Làm mặt bằng',{noQty:1});set('Thi công cây lớn',{plan:655,done:655,status:'done',note:'Cây bóng mát: Chà là 377, Me tây 278'});set('Thi công cây bụi',{plan:32735,note:'Cây hoa thảm, cây phủ mặt'});
  a.push({id:'dt975_p3',name:'P3 – Cây xanh giai đoạn 2',sup:'',note:P3_NOTE,bui:1,stages})}
-function ensureTrackingStages(){addDt975P3();P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
+function fixP3Trees(){const g=((D&&D.dt975||[]).find(i=>i.id==='dt975_p3')?.stages||[]).find(x=>x.id==='dt975_p3_6');
+ if(g&&g.plan===1293&&g.done===655&&!(g.log||[]).length)Object.assign(g,{plan:655,status:'done',note:'Cây bóng mát: Chà là 377, Me tây 278'})}
+function ensureTrackingStages(){addDt975P3();fixP3Trees();P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
  P.forEach(p=>(D[p.id]||[]).forEach(addShrubStage))}
 function addShrubStage(i){
  if(i.bui)return;i.bui=1;const a=i.stages||[],k=a.findIndex(g=>g.name==='Thi công cây lớn');
