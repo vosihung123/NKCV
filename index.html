@@ -140,6 +140,15 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 @media(max-width:900px){.exec-grid{grid-template-columns:1fr}.exec-summary{grid-template-columns:1fr 1fr}.exec-summary-card.primary{grid-column:1/-1}}
 @media(max-width:700px){.exec-head{display:block}.exec-updated{display:inline-block;margin-top:8px}.exec-summary{grid-template-columns:1fr 1fr;gap:7px}.exec-summary-card{padding:10px}.exec-summary-card .value{font-size:21px}.exec-chart{height:250px}.exec-grid{gap:8px}.exec-box{padding:10px}}
 
+/* Thanh công cụ dự án cỡ lớn */
+@media screen and (min-width:701px){#sideNav{width:310px;padding:18px 12px;overflow-y:auto}header,#bn{margin-left:310px}main#app{margin-left:310px}.sidebrand strong{font-size:26px}.sidebrand small,.sidecap{font-size:14px}.sidebtn{font-size:18px;padding:16px 14px;gap:14px;margin:4px 0;border-radius:10px}.sidebtn .sico{width:30px;font-size:24px}#proj>.card:first-child .btn.sm{font-size:17px;padding:13px 20px;border-radius:11px}}
+@media screen and (max-width:700px){#sideNav{width:70px;overflow-y:auto}header,#bn,main#app{margin-left:70px}.sidebtn{padding:16px 4px}.sidebtn .sico{width:auto;font-size:26px}#proj>.card:first-child .btn.sm{font-size:16px;padding:12px 14px;min-height:46px}}
+/* Cây thư mục dự án và danh sách giám sát */
+#sideNav>*{flex-shrink:0}.sidemenu{display:none}.treerow{display:flex;align-items:center}.treerow .sidebtn{flex:1;min-width:0}.treetog{background:none;border:0;color:#FDF2F3;font-size:20px;width:28px;align-self:stretch;padding:0;flex:none}
+.treekids{margin:0 0 6px 26px;border-left:1px solid #ffffff45;padding-left:6px}.treeitem{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;color:#f6dde0;font:inherit;font-size:15px;padding:9px 10px}.treeitem:hover,.treeitem.active{background:#ffffff26;color:#fff}.treeempty{font-size:14px;color:#F0C9CE;padding:8px 10px}
+.svname{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:var(--red);text-align:left;text-decoration:underline;text-underline-offset:3px}.svdetail{background:#faf7f7}.svitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #eadfe0;border-radius:8px;padding:9px 12px;margin:5px 0;font:inherit;color:inherit}.svitem>span:first-child{flex:1}.svitem small{display:block;color:#84939a}.svitem:hover{border-color:#B5303C}
+@media screen and (min-width:701px){.treerow .sidebtn{padding-left:8px;padding-right:8px;gap:10px;font-size:17px}}
+@media screen and (max-width:700px){.sidemenu{display:block;background:none;border:0;color:#fff;font-size:28px;padding:8px}#sideNav:not(.open) .treetog,#sideNav:not(.open) .treekids{display:none}#sideNav.open{width:min(300px,86vw);box-shadow:0 0 0 100vw #0006}#sideNav.open .stxt{display:inline}#sideNav.open .sidebtn{justify-content:flex-start}}
 </style>
 
 
@@ -147,7 +156,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><strong>PLG</strong><small>PROJECT CONTROL</small></div><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:13px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc • PLG</div></aside>
+<aside id="sideNav"><div class="sidebrand"><strong>PLG</strong><small>PROJECT CONTROL</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:13px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc • PLG</div></aside>
 <header id="hdr">
  <div class="top">
   <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">PLG • BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
@@ -160,6 +169,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
  <section id="home" style="display:grid;gap:14px">
   <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
   <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
+  <div class="dashstats" id="dashStats"></div>
   <div class="stats" id="kpi"></div>
   <section class="exec-panel">
    <div class="exec-head"><div><span class="eyebrow">PROJECT CONTROL / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
@@ -171,7 +181,6 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
    <div class="exec-box exec-table-box"><div class="exec-box-title">Bảng tổng hợp điều hành</div><div class="tw"><table class="exec-table"><thead><tr><th>Dự án</th><th>KH (%)</th><th>TT (%)</th><th>Chênh lệch</th><th>Bước trễ hạn</th><th>Vướng mắc mở</th><th>Đánh giá</th></tr></thead><tbody id="execProjectRows"></tbody></table></div></div>
    <div class="exec-note" id="execNote"></div>
   </section>
-  <div class="dashstats" id="dashStats"></div>
   <div id="svsum" class="card"></div>
   <div class="dashbottom">
    <div class="dashpanel"><h3>◉ Công việc trong ngày / sắp đến hạn</h3><div class="dashlist" id="todayList"></div></div>
@@ -285,8 +294,14 @@ const STEPS=[['Bản vẽ thiết kế','bộ bản vẽ'],['BOQ','cây'],['Phi�
 const newStages=()=>STEPS.map(([name,unit])=>({id:uid(),name,unit,plan:1,done:0,due:'',status:'todo',lead:'',note:''}));
 function setProjects(list){if(Array.isArray(list)&&list.length)P.splice(0,P.length,...list)}
 function initProjects(){P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]})}
+const treeOpen=new Set();let treeCur='',svOpen='';
+function toggleTree(id){treeOpen.has(id)?treeOpen.delete(id):treeOpen.add(id);navRender()}
+function toggleSide(open){$('sideNav').classList.toggle('open',open)}
+function goItem(pid,iid){toggleSide(false);location.hash=pid+'-'+iid;route()}
+function toggleSv(id){svOpen=svOpen===id?'':id;svSummary();const b=$('svb-'+svOpen);if(b)b.focus({preventScroll:true})}
 function navRender(){
- $('navProj').innerHTML=P.map(p=>`<button class="sidebtn ${p.id===cur?'active':''}" id="nav-${p.id}" onclick="go('${p.id}')" title="${esc(p.name)}"><span class="sico">${esc(p.ic)}</span><span class="stxt">${esc(p.name)}</span></button>`).join('');
+ if(cur&&cur!==treeCur)treeOpen.add(cur);treeCur=cur;
+ $('navProj').innerHTML=P.map(p=>{const items=D[p.id]||[],o=treeOpen.has(p.id);return `<div class="treerow"><button class="treetog" onclick="toggleTree('${p.id}')" aria-expanded="${o}" aria-label="Mở hoặc đóng hạng mục của ${esc(p.name)}">${o?'▾':'▸'}</button><button class="sidebtn ${p.id===cur&&!curItem?'active':''}" id="nav-${p.id}" onclick="toggleSide(false);go('${p.id}')" title="${esc(p.name)}"><span class="sico">${esc(p.ic)}</span><span class="stxt">${esc(p.name)}</span></button></div>`+(o?`<div class="treekids">${items.length?items.map(i=>`<button class="treeitem ${p.id===cur&&i.id===curItem?'active':''}" onclick="goItem('${p.id}','${i.id}')" title="${esc(i.name)}">${esc(i.name)}</button>`).join(''):'<div class="treeempty">Chưa có hạng mục</div>'}</div>`:'')}).join('');
  const n=String(P.length).padStart(2,'0');
  $('hsub').textContent='Theo dõi '+P.length+' dự án: '+P.map(p=>p.name.replace(/^Dự án /i,'')).join(' • ');
  $('pkTitle').textContent='Tiến độ '+n+' dự án';$('pkCount').textContent=n+' DỰ ÁN';
@@ -316,7 +331,7 @@ function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s
 const last={};let db=null,dbReady=false,dbRef=null;
 const FIREBASE_CONFIG={databaseURL:'https://qltd-c6879-default-rtdb.asia-southeast1.firebasedatabase.app'};
 function docsNow(){const o={proj:{list:P},sv:{list:SV},ps:{map:PS},audit:{items:AUDIT.slice(-500)}};P.forEach(p=>o['p_'+p.id]={items:D[p.id]});return o}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({P,D,SV,PS,AUDIT}))}catch(e){}
+function save(){navRender();try{localStorage.setItem(KEY,JSON.stringify({P,D,SV,PS,AUDIT}))}catch(e){}
  if(!db||!dbReady||!can())return;
  Object.entries(docsNow()).forEach(([id,d])=>{const j=JSON.stringify(d);if(last[id]===j)return;last[id]=j;
   db.ref('pq/'+id).set(JSON.parse(j)).catch(e=>{delete last[id];banner('Không ghi được Firebase ('+(e&&e.code||'lỗi')+'). Kiểm tra quyền Realtime Database Rules.')})})}
@@ -388,7 +403,7 @@ $('fProj').addEventListener('submit',saveProj);
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha256($('adminPass').value)}catch(x){$('adminErr').textContent='Trình duyệt không hỗ trợ kiểm tra mật khẩu (cần https hoặc localhost).';return}
  if(h===ADMIN_HASH){$('dlgLogin').close();enter('admin')}else $('adminErr').textContent='Sai mật khẩu Admin.'});
 function go(id){cur=id;location.hash=id;route()}
-function route(){if(!role)return;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';
+function route(){if(!role)return;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
  $('home').classList.toggle('hide',!!cur);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():home()}
 function openItem(id){location.hash=cur+'-'+id;route()}
 function refresh(){curItem?renderItem():render()}
@@ -519,8 +534,8 @@ function editSV(id){if(!can())return;const v=SV.find(x=>x.id===id);if(!v)return;
 function delSV(id){const v=SV.find(x=>x.id===id);if(!confirm('Xóa giám sát "'+v.name+'"? Các hạng mục của họ sẽ chuyển sang "Chưa gán".'))return;SV=SV.filter(x=>x.id!==id);logAction('Xóa giám sát',v.name,cur);Object.keys(PS).forEach(k=>PS[k]=PS[k].filter(x=>x!==id));Object.values(D).flat().forEach(i=>{if(i.sup===id)i.sup='';(i.stages||[]).forEach(g=>{if(g.lead===id)g.lead=''})});save();renderSV()}
 $('dlgS').addEventListener('close',()=>{if(role)cur?refresh():home()});
 function svSummary(){const all=Object.entries(D).filter(([k])=>P.some(p=>p.id===k)).flatMap(([k,a])=>a.map(i=>({...i,k}))),un=all.filter(i=>!i.sup).length;
- const rows=SV.map(v=>{const a=all.filter(i=>i.sup===v.id);return {v,n:a.length,p:avg(a),l:a.filter(i=>st(i)[1]==='t-late').length,pr:[...new Set(a.map(i=>P.find(p=>p.id===i.k).name))]}});
- $('svsum').innerHTML=`<div class="row"><div class="eyebrow">Tiến độ theo giám sát</div>${un?`<span class="tag t-late">${un} hạng mục chưa gán giám sát</span>`:''}</div>`+(rows.length?`<div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Giám sát</th><th>Dự án</th><th>Hạng mục</th><th style="width:200px">% hoàn thành TB</th><th>Quá hạn</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.v.name)}</b></td><td class="mute">${r.pr.map(esc).join(', ')||'—'}</td><td>${r.n}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${r.p}%"></i></div><b>${r.p}%</b></div></td><td>${r.l?`<span class="tag t-late">${r.l}</span>`:'0'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">Chưa có giám sát nào.</p>')}
+ const rows=SV.map(v=>{const a=all.filter(i=>i.sup===v.id);return {v,items:[...a].sort((x,y)=>(avg([x])>=100)-(avg([y])>=100)),n:a.length,p:avg(a),l:a.filter(i=>st(i)[1]==='t-late').length,pr:[...new Set(a.map(i=>P.find(p=>p.id===i.k).name))]}});
+ $('svsum').innerHTML=`<div class="row"><div class="eyebrow">Tiến độ theo giám sát</div>${un?`<span class="tag t-late">${un} hạng mục chưa gán giám sát</span>`:''}</div>`+(rows.length?`<div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Giám sát</th><th>Dự án</th><th>Hạng mục</th><th style="width:200px">% hoàn thành TB</th><th>Quá hạn</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" class="svname" id="svb-${r.v.id}" onclick="toggleSv('${r.v.id}')" aria-expanded="${svOpen===r.v.id}">${svOpen===r.v.id?'▾':'▸'} ${esc(r.v.name)}</button></td><td class="mute">${r.pr.map(esc).join(', ')||'—'}</td><td>${r.n}</td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1"><i style="width:${r.p}%"></i></div><b>${r.p}%</b></div></td><td>${r.l?`<span class="tag t-late">${r.l}</span>`:'0'}</td></tr>${svOpen===r.v.id?`<tr><td colspan="5" class="svdetail">${r.items.length?r.items.map(i=>`<button type="button" class="svitem" onclick="goItem('${i.k}','${i.id}')"><span><b>${esc(i.name)}</b><small>${esc(P.find(p=>p.id===i.k).name)}</small></span><span class="tag ${st(i)[1]}">${st(i)[0]}</span><b>${avg([i])}%</b></button>`).join(''):'<div class="mute">Chưa được giao hạng mục nào.</div>'}</td></tr>`:''}`).join('')}</tbody></table></div>`:'<p class="mute">Chưa có giám sát nào.</p>')}
 const LV={high:['Cao','t-late'],mid:['Trung bình','t-run'],low:['Thấp','t-gray']};
 const curI=()=>D[cur].find(x=>x.id===curItem);
 function renderIssues(i){const a=i.issues||[];$('issuesCard').innerHTML='<div class="row"><div class="eyebrow">Vướng mắc ('+a.filter(x=>x.status!=='done').length+' đang mở)</div>'+(can()?'<button class="btn sm" onclick="openIssue()">＋ Thêm vướng mắc</button>':'')+'</div>'+(a.length?a.map(x=>{const L=LV[x.level]||LV.mid,dn=x.status==='done';return `<div class="it" style="margin-top:8px"><div class="row" style="flex-wrap:nowrap"><b>${esc(x.text)}</b><span class="tag ${dn?'t-ok':L[1]}">${dn?'Đã xử lý':'Mức '+L[0]}</span></div><div class="mute">Người xử lý: <b>${esc(svn(x.owner)||'Chưa gán')}</b> • Hạn: <b>${fd(x.due)}</b>${!dn&&x.due&&x.due<today()?' • <b style="color:var(--bad)">quá hạn</b>':''} • ${esc(x.by||'')} ${x.at?new Date(x.at).toLocaleDateString('vi-VN'):''}</div>${can()?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn sm ghost" onclick="toggleIssue('${x.id}')">${dn?'Mở lại':'Đánh dấu đã xử lý'}</button><button class="btn sm ghost" onclick="delIssue('${x.id}')">Xóa</button></div>`:''}</div>`}).join(''):'<p class="mute">Chưa có vướng mắc nào.</p>')}
