@@ -176,6 +176,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .trio,.trio>span,.trioname,.trionum{display:block}.trio{display:grid}#ptrio{max-width:640px;margin:8px auto 0;text-align:center}#ptrio .dashlegend{justify-content:center}
 .ring{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;background:radial-gradient(closest-side,#fff 68%,transparent 70%),conic-gradient(#9E1422 var(--p),#D6D3D1 0)}.ring>b{font-size:16px;color:#243b44}
 #items .dashlegend{display:flex;margin:6px 0 0}@media(max-width:700px){.ring{width:68px;height:68px}.ring>b{font-size:13px}}
+.growbox{height:300px;position:relative}@media(max-width:700px){.growbox{height:260px}}
 </style>
 
 
@@ -197,6 +198,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
   <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
   <div class="dashstats" id="dashStats"></div>
+  <div class="card"><div class="eyebrow">Tăng trưởng tiến độ các dự án</div><div class="mute" id="growNote" style="margin:4px 0 8px"></div><div class="growbox"><canvas id="growChart" role="img" aria-label="Biểu đồ % tiến độ các dự án theo thời gian"></canvas></div></div>
   <div class="card" id="mapCard"><div class="maphead"><div class="eyebrow">Bản đồ dự án</div><div><button type="button" id="mapBig" onclick="setMap(mapMode==='big'?'mini':'big')"></button><button type="button" id="mapMin" onclick="setMap('off')" aria-label="Ẩn bản đồ">✕</button></div></div><button type="button" id="mapOpen" onclick="setMap('mini')" aria-label="Mở bản đồ dự án">🗺️</button><div class="mute" id="mapHint" style="margin:4px 0 10px"></div><div id="pmap"></div><div id="mapLinks"></div></div>
   <div class="stats" id="kpi"></div>
   <section class="exec-panel">
@@ -349,7 +351,15 @@ function saveProj(e){e.preventDefault();if(!can())return;
  D[id]=names.map(n=>({id:uid(),name:n,sup:'',note:'',bui:1,stages:newStages()}));
  logAction('Thêm dự án',name+' ('+names.length+' hạng mục)',id);save();$('dlgP').close();go(id)}
 const sheetName=(wb,n)=>{const base=n.replace(/[\\\/?*\[\]:]/g,'').slice(0,28)||'Du an';let s=base,k=2;while(wb.SheetNames.some(x=>x.toLowerCase()===s.toLowerCase()))s=base+' '+k++;return s};
-function ensureTrackingStages(){P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
+// Khối lượng BOQ DT975 P3: chỉ thêm một lần, không ghi đè phân khu đã có
+const P3_NOTE="Nguồn: BOQ cây xanh P3 – DT975 giai đoạn 2, sheet \"P3 LĐTĐ Chỉ đạo\" (cột Tổng).\n\nA. Cây bóng mát\n- Chà là: 377 Cây\n- Me tây: 278 Cây\n\nB. Cây bụi lớn, cây trồng điểm\n- Chuối ta: 103 Khóm\n- Huỳnh liên tree: 142 Cây\n- Chuối rẻ Quạt: 106 Cây\n- Chuối phượng hoàng: 81 Cây\n- Đủng đỉnh: 206 Cây\n\nC. Cây hoa thảm, cây phủ mặt\n- Mỏ két thái hoa vàng: 1.721 m2\n- Huỳnh anh: 1.262 m2\n- Dâm bụt thái: 1.587 m2\n- Mai vạn phúc: 620 m2\n- Hoa giấy thảm: 7.397 m2\n- Hồng lộc: 584 m2\n- Huỳnh liên: 1.454 m2\n- Lài tây: 1.670 m2\n- Chuối Hoa cam: 349 m2\n- Náng (Đại tướng quân): 976 m2\n- Trúc mây: 1.375 m2\n- Trúc bách hợp: 742 m2\n- Phúc lộc thọ: 2.591 m2\n- Cỏ nhung: 10.407 m2\n\nChà là (377) và Me tây (278): file ghi \"Đã thi công\".";
+function addDt975P3(){const p=P.find(x=>x.id==='dt975');if(!p||p.boqP3||!D)return;p.boqP3=1;const a=D.dt975=D.dt975||[];
+ if(a.some(i=>i.id==='dt975_p3'||/\bP3\b/i.test(i.name)))return;
+ const stages=newStages().map((g,k)=>({...g,id:'dt975_p3_'+k}));
+ const set=(name,o)=>Object.assign(stages.find(g=>g.name===name),o);
+ set('Làm mặt bằng',{noQty:1});set('Thi công cây lớn',{plan:1293,done:655,status:'doing',note:'Gồm cây bóng mát 655 và cây bụi lớn, cây điểm 638'});set('Thi công cây bụi',{plan:32735,note:'Cây hoa thảm, cây phủ mặt'});
+ a.push({id:'dt975_p3',name:'P3 – Cây xanh giai đoạn 2',sup:'',note:P3_NOTE,bui:1,stages})}
+function ensureTrackingStages(){addDt975P3();P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
  P.forEach(p=>(D[p.id]||[]).forEach(addShrubStage))}
 function addShrubStage(i){
  if(i.bui)return;i.bui=1;const a=i.stages||[],k=a.findIndex(g=>g.name==='Thi công cây lớn');
@@ -466,8 +476,22 @@ function renderMap(){
 const WORKS=[['Làm mặt bằng','Mặt bằng','m²'],['Thi công cây lớn','Cây lớn','cây'],['Thi công cây bụi','Cây bụi','m²']];
 const fmtQty=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
 function workData(pid){return workOf(D[pid]||[])}
-function workOf(list){return WORKS.map(([name,label,unit])=>{let plan=0,done=0;list.forEach(i=>(i.stages||[]).forEach(g=>{if(g.name!==name)return;const q=Math.max(0,+g.plan||0);plan+=q;done+=Math.min(q,Math.max(0,+g.done||0))}));return {label,unit,plan,done,pct:plan?Math.round(done/plan*100):0}})}
+function workOf(list){return WORKS.map(([name,label,unit])=>{let plan=0,done=0;list.forEach(i=>(i.stages||[]).forEach(g=>{if(g.name!==name||(g.noQty&&g.plan===1&&!g.done))return;const q=Math.max(0,+g.plan||0);plan+=q;done+=Math.min(q,Math.max(0,+g.done||0))}));return {label,unit,plan,done,pct:plan?Math.round(done/plan*100):0}})}
 const trioHtml=list=>`<span class="trio">${workOf(list).map(w=>`<span><span class="trioname">${w.label}</span><span class="ring" style="--p:${w.plan?w.done/w.plan*100:0}%" role="img" aria-label="${w.label}: đã thi công ${w.pct}%"><b>${w.plan?w.pct+'%':'—'}</b></span><span class="trionum">${w.plan?`Đã: <b>${fmtQty(w.done)}</b><br>Chưa: <b>${fmtQty(w.plan-w.done)}</b><br>${esc(w.unit)}`:'Chưa có khối lượng'}</span></span>`).join('')}</span><span class="dashlegend"><span><i style="background:#9E1422"></i>Đã thi công</span><span><i style="background:#D6D3D1"></i>Chưa thi công</span></span>`;
+// % tiến độ tại một ngày: khối lượng theo nhật ký ngày, phần không có nhật ký tính theo ngày hoàn thành bước
+const day=v=>String(v||'').slice(0,10);
+function doneAt(g,t){const log=g.log||[],sum=a=>a.reduce((s,k)=>s+k.q,0),rest=g.done-sum(log),c=day(g.completedAt);
+ return Math.min(g.plan,Math.max(0,sum(log.filter(k=>k.d<=t))+(!c||c<=t?rest:0)))}
+const progressAt=(pid,t)=>avg((D[pid]||[]).map(i=>({...i,stages:(i.stages||[]).map(g=>({...g,done:doneAt(g,t)}))})));
+function growthChart(){
+ const now=localToday(),dates=P.flatMap(p=>(D[p.id]||[]).flatMap(i=>(i.stages||[]).flatMap(g=>[day(g.completedAt),...(g.log||[]).map(k=>k.d)]))).filter(d=>d&&d<=now).sort();
+ let t=[now];
+ if(dates.length&&dates[0]<now){const first=addDays(dates[0],-1),step=Math.max(1,Math.ceil((Date.parse(now)-Date.parse(first))/864e5/20));
+  for(let d=addDays(now,-step);d>first;d=addDays(d,-step))t.unshift(d);t.unshift(first)}
+ $('growNote').textContent=t.length>1?'% hoàn thành thực tế từ '+fd(t[0])+' đến nay. Khối lượng không ghi ngày được tính từ đầu kỳ.':'Mới có số liệu hiện tại. Đường tăng trưởng sẽ hình thành khi khối lượng được cập nhật theo ngày.';
+ const col=['#9E1422','#E0A526','#2563eb','#059669','#7c3aed','#0891b2'];
+ dashCharts.push(new Chart($('growChart'),{type:'line',data:{labels:t.map(fd),datasets:P.map((p,i)=>({label:p.name,data:t.map(d=>progressAt(p.id,d)),borderColor:col[i%col.length],backgroundColor:col[i%col.length],borderWidth:2.5,tension:.2,pointRadius:t.length>1?3:6}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true,suggestedMax:60,max:undefined,ticks:{callback:v=>v+'%'}},x:{ticks:{maxTicksLimit:8}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}}}}));
+}
 let dashCharts=[],execCompareChart=null;
 function home(){setTimeout(renderMap,0);
  svSummary();
@@ -491,6 +515,7 @@ function home(){setTimeout(renderMap,0);
  dashCharts.forEach(c=>c.destroy());dashCharts=[];
  $('dashStats').innerHTML=projectCards.map((x,i)=>`<button type="button" class="dashcard project-dashboard-card" onclick="go('${x.project.id}')" aria-label="Mở ${esc(x.project.name)}"><div class="dashcardhead"><span>${esc(x.label)}</span><span>${x.icon}</span></div><div class="dashvalue">${x.value}</div><div class="dashsub">${esc(x.sub)}</div><div class="trio">${workData(x.project.id).map((w,j)=>`<div><div class="trioname">${w.label}</div><div class="triobox"><canvas id="dashChart${i}_${j}"></canvas><b>${w.plan?w.pct+'%':'—'}</b></div><div class="trionum">${w.plan?`Đã: <b>${fmtQty(w.done)}</b><br>Chưa: <b>${fmtQty(w.plan-w.done)}</b><br>${esc(w.unit)}`:'Chưa có khối lượng'}</div></div>`).join('')}</div><div class="dashlegend"><span><i style="background:#9E1422"></i>Đã thi công</span><span><i style="background:#D6D3D1"></i>Chưa thi công</span></div><div class="project-card-foot"><span>Hạn gần nhất</span><b>${esc(x.next)}</b><span class="open-project">Mở dự án →</span></div>${x.lateCount?`<div class="project-alert">⚠ ${x.lateCount} hạng mục trễ hạn</div>`:''}</button>`).join('');
  projectCards.forEach((x,i)=>workData(x.project.id).forEach((w,j)=>dashCharts.push(new Chart($('dashChart'+i+'_'+j),{type:'doughnut',data:{labels:['Đã thi công','Chưa thi công'],datasets:[{data:w.plan?[w.done,w.plan-w.done]:[0,1],backgroundColor:['#9E1422','#D6D3D1'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{enabled:false}}}}))));
+ growthChart();
  // Phân tích điều hành: số liệu lấy trực tiếp từ kế hoạch và khối lượng lũy kế hiện có.
  const projectAnalysis=P.map(p=>{
   const items=D[p.id]||[],stages=items.flatMap(i=>i.stages||[]),actual=wavg(stages,sp),plan=wavg(stages,spl);
