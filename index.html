@@ -156,6 +156,19 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .pin span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #9E1422;box-shadow:0 2px 6px #0005;font-size:19px}
 #mapLinks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px}#mapLinks a{color:var(--red);font-weight:700}
 @media(max-width:700px){#pmap{height:340px}#pmap .leaflet-tooltip{font-size:11px;padding:3px 5px}}
+/* Bản đồ thu nhỏ ở góc */
+#mapCard{position:fixed;right:14px;bottom:14px;z-index:25;width:290px;padding:8px;box-shadow:0 8px 24px #0004}
+#mapCard #mapHint,#mapCard #mapLinks,#mapOpen{display:none}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.maphead button{background:#fff;border:1px solid #e5d5d7;border-radius:7px;color:var(--red);font-weight:700;font-size:13px;padding:4px 9px;margin-left:6px}
+#mapCard #pmap{height:190px}#mapCard .pin span{width:28px;height:28px;border-width:2px;font-size:14px}
+#mapCard[data-mode=big]{width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:14px}
+#mapCard[data-mode=big] #mapHint{display:block}#mapCard[data-mode=big] #mapLinks{display:flex}
+#mapCard[data-mode=big] #pmap{height:min(440px,55vh)}#mapCard[data-mode=big] .pin span{width:38px;height:38px;border-width:3px;font-size:19px}
+#mapCard[data-mode=off]{width:auto;padding:0;border:0;background:none;box-shadow:none}#mapCard[data-mode=off]>*{display:none}#mapCard[data-mode=off] #mapOpen{display:block;width:54px;height:54px;border-radius:50%;border:3px solid var(--red);background:#fff;font-size:24px;box-shadow:0 4px 12px #0004}
+#home{padding-bottom:250px}
+@media(max-width:700px){#mapCard{right:8px;bottom:8px;width:220px}#mapCard #pmap{height:150px}#home{padding-bottom:70px}}
+@media(max-width:700px){#mapCard[data-mode=big]{width:calc(100vw - 86px);padding:8px}}
+@media print{#mapCard{display:none}}
 </style>
 
 
@@ -177,7 +190,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
   <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
   <div class="dashstats" id="dashStats"></div>
-  <div class="card" id="mapCard"><div class="eyebrow">Bản đồ vị trí dự án — Phú Quốc</div><div class="mute" id="mapHint" style="margin:4px 0 10px"></div><div id="pmap"></div><div id="mapLinks"></div></div>
+  <div class="card" id="mapCard"><div class="maphead"><div class="eyebrow">Bản đồ dự án</div><div><button type="button" id="mapBig" onclick="setMap(mapMode==='big'?'mini':'big')"></button><button type="button" id="mapMin" onclick="setMap('off')" aria-label="Ẩn bản đồ">✕</button></div></div><button type="button" id="mapOpen" onclick="setMap('mini')" aria-label="Mở bản đồ dự án">🗺️</button><div class="mute" id="mapHint" style="margin:4px 0 10px"></div><div id="pmap"></div><div id="mapLinks"></div></div>
   <div class="stats" id="kpi"></div>
   <section class="exec-panel">
    <div class="exec-head"><div><span class="eyebrow">QUẢN LÝ TIẾN ĐỘ / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
@@ -421,7 +434,11 @@ window.addEventListener('hashchange',route);
 const MAP_POS={apec:[10.055,104.017],dt975:[10.105,104.022],lrt:[10.130,103.992],airport:[10.170,103.993]};
 let pmap=null,pmarks=null,mapKey='';
 const mapPos=(p,i)=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)?[p.lat,p.lng]:MAP_POS[p.id]||[10.22+i*.006,103.96];
+let mapMode=innerWidth<=700?'off':'mini';
+function setMap(m){mapMode=m;mapKey='';renderMap()}
 function renderMap(){
+ $('mapCard').dataset.mode=mapMode;$('mapBig').textContent=mapMode==='big'?'Thu nhỏ':'Phóng to';
+ if(mapMode==='off')return;
  const edit=role==='admin';
  $('mapHint').textContent='Vị trí gần đúng. '+(edit?'Kéo biểu tượng để chỉnh lại cho đúng, vị trí sẽ được lưu.':'Bấm vào biểu tượng để mở dự án.');
  $('mapLinks').innerHTML=P.map((p,i)=>`<a href="https://www.google.com/maps?q=${mapPos(p,i).join(',')}" target="_blank" rel="noopener">${esc(p.ic)} ${esc(p.name)} ↗</a>`).join('');
@@ -430,13 +447,13 @@ function renderMap(){
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bản đồ © Esri'}).addTo(pmap);pmarks=L.layerGroup().addTo(pmap)}
  pmap.invalidateSize();pmarks.clearLayers();
  const pts=P.map((p,i)=>{const at=mapPos(p,i);
-  const m=L.marker(at,{draggable:edit,title:p.name,icon:L.divIcon({className:'pin',html:'<span>'+esc(p.ic)+'</span>',iconSize:[38,38],iconAnchor:[19,19]})}).addTo(pmarks);
-  m.bindTooltip(esc(p.name.replace(/^Dự án /i,'').replace(/^./,c=>c.toUpperCase()))+(innerWidth<=700?'':' • '+avg(D[p.id]||[])+'%'),{permanent:true,direction:i%2?'right':'left',offset:[i%2?18:-18,0]});
+  const m=L.marker(at,{draggable:edit,title:p.name,icon:L.divIcon({className:'pin',html:'<span>'+esc(p.ic)+'</span>',iconSize:mapMode==='big'?[38,38]:[28,28],iconAnchor:mapMode==='big'?[19,19]:[14,14]})}).addTo(pmarks);
+  m.bindTooltip(esc(p.name.replace(/^Dự án /i,'').replace(/^./,c=>c.toUpperCase()))+(innerWidth<=700?'':' • '+avg(D[p.id]||[])+'%'),{permanent:mapMode==='big',direction:i%2?'right':'left',offset:[i%2?18:-18,0]});
   m.on('click',()=>go(p.id));
   m.on('dragend',()=>{if(!can())return;const q=m.getLatLng();p.lat=+q.lat.toFixed(5);p.lng=+q.lng.toFixed(5);logAction('Cập nhật vị trí dự án',p.lat+', '+p.lng,p.id);save();renderMap()});
   return at});
  const key=P.map(p=>p.id).join();
- if(pts.length&&key!==mapKey){mapKey=key;pmap.fitBounds(pts,{padding:[50,50],maxZoom:13})}
+ if(pts.length&&key!==mapKey){mapKey=key;pmap.fitBounds(pts,{padding:mapMode==='big'?[50,50]:[20,20],maxZoom:13})}
 }
 let dashCharts=[],execCompareChart=null;
 function home(){setTimeout(renderMap,0);
