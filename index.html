@@ -4,8 +4,8 @@
 <meta name="color-scheme" content="light">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PLG | Báo cáo điều hành dự án</title>
-<meta name="claude:search" content="Web theo dõi tiến độ thi công PLG với 4 thẻ dự án: Apec, đường DT975, đường LRT và sân bay. Có đăng nhập hai nhóm Quản lý và Admin, biểu đồ % hoàn thành, bảng hạng mục và xuất Excel. Giao diện đỏ đô và vàng kim theo mẫu  Fleet.">
+<title>Báo cáo điều hành dự án</title>
+<meta name="claude:search" content="Web theo dõi tiến độ thi công với 4 thẻ dự án: Apec, đường DT975, đường LRT và sân bay. Có đăng nhập hai nhóm Quản lý và Admin, biểu đồ % hoàn thành, bảng hạng mục và xuất Excel. Giao diện đỏ đô và vàng kim theo mẫu  Fleet.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -156,11 +156,11 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><strong>PLG</strong><small>PROJECT CONTROL</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:13px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc • PLG</div></aside>
+<aside id="sideNav"><div class="sidebrand"><small style="font-size:17px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:13px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
 <header id="hdr">
  <div class="top">
-  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">PLG • BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
-  <div class="user"><span class="pill" id="who">👤 Giám đốc • Chỉ xem</span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">✎ Cập nhật</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát chế độ cập nhật</button></div>
+  <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
+  <div class="user"><span class="pill hide" id="who"></span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">✎ Cập nhật</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát chế độ cập nhật</button></div>
  </div>
 </header>
 
@@ -172,7 +172,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="dashstats" id="dashStats"></div>
   <div class="stats" id="kpi"></div>
   <section class="exec-panel">
-   <div class="exec-head"><div><span class="eyebrow">PROJECT CONTROL / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
+   <div class="exec-head"><div><span class="eyebrow">QUẢN LÝ TIẾN ĐỘ / EXECUTIVE VIEW</span><h3>Phân tích điều hành danh mục dự án</h3><p class="mute">So sánh tiến độ thực tế với kế hoạch tại thời điểm xem báo cáo.</p></div><div class="exec-updated" id="execUpdated">Chưa có dữ liệu cập nhật</div></div>
    <div class="exec-summary" id="execSummary"></div>
    <div class="exec-grid">
     <div class="exec-box"><div class="exec-box-title">Kế hoạch và thực tế theo dự án</div><div class="exec-chart"><canvas id="execCompareChart"></canvas></div></div>
@@ -391,7 +391,7 @@ function logAction(action,detail,project=cur,item=''){
 function enter(r){role=r;
  if(r==='admin'&&dbEmpty&&dbReady){dbEmpty=false;Object.keys(last).forEach(k=>delete last[k]);setTimeout(save,0)}
  $('hdr').classList.remove('hide');$('app').classList.remove('hide');
- $('who').textContent='👤 '+ACC[r].n;
+ $('who').textContent='👤 '+ACC[r].n;$('who').classList.toggle('hide',r!=='admin');
  $('adminAccess').classList.toggle('hide',r==='admin');$('adminExit').classList.toggle('hide',r!=='admin');
  ['bNewP','sbAddP','bEditP'].forEach(x=>$(x).classList.toggle('hide',r!=='admin'));$('bAdd').classList.toggle('hide',r!=='admin');$('bSV').classList.toggle('hide',r!=='admin');$('bAssign').classList.toggle('hide',r!=='admin');$('sideNav').querySelector('button[onclick="openSV()"]').classList.toggle('hide',r!=='admin');
  route();}
