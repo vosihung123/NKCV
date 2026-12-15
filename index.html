@@ -128,6 +128,10 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 @media(max-width:700px){#sideNav>div:last-child{display:none}.top{gap:6px}.top .t2{letter-spacing:0}}
 
 /* controls */
+.project-dashboard-card{border-top:4px solid var(--red)}
+.project-dashboard-card .dashcardhead{margin:-2px -2px 10px;padding:8px 10px;background:var(--soft);border-radius:7px;color:var(--red);font-size:17px;font-weight:800;letter-spacing:.2px;text-transform:uppercase}
+.project-dashboard-card .dashcardhead span:last-child{font-size:24px}
+@media(max-width:700px){.project-dashboard-card .dashcardhead{font-size:15px}}
 .sg.autoq{display:none}
 .attachment-area{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
 .attachment-link{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
@@ -186,7 +190,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn hide" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhập nhanh hôm nay</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
+<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhập nhanh hôm nay</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
 <header id="hdr">
  <div class="top">
   <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
@@ -197,7 +201,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 <div id="bn" class="hide" style="background:#fef3c7;color:#92400e;font-size:13px;font-weight:600;padding:8px 16px;text-align:center"></div>
 <main id="app">
  <section id="home" style="display:grid;gap:14px">
-  <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm hide" id="bQuick" onclick="location.hash='quick'">✍️ Nhập nhanh hôm nay</button><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm hide" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
+  <div class="dashheading"><div><span class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</span><h2>Báo cáo điều hành danh mục dự án</h2><div class="mute">Báo cáo tổng hợp danh mục dự án • Dành cho Giám đốc</div></div><div class="row" style="gap:8px"><button class="btn sm" id="bQuick" onclick="location.hash='quick'">✍️ Nhập nhanh hôm nay</button><button class="btn sm hide" id="bNewP" onclick="openProj()">＋ Thêm dự án</button><button class="btn sm" id="bSV" onclick="openSV()">👷 Danh sách giám sát</button></div></div>
   <div class="project-picker-head"><div><strong id="pkTitle"></strong><span>Chọn thẻ dự án bên dưới để xem chi tiết</span></div><span class="project-count" id="pkCount"></span></div>
   <div class="dashstats" id="dashStats"></div>
   <div class="card" id="prodCard"><div class="eyebrow">Năng suất thi công &amp; dự báo hoàn thành</div><div class="mute" style="margin:4px 0 8px">Tính từ nhật ký khối lượng theo ngày: năng suất trung bình 7 ngày gần nhất (tính cả ngày nghỉ).</div><div id="prodTable"></div><div class="chartwrap" style="height:190px;margin-top:10px"><canvas id="prodChart" role="img" aria-label="Khối lượng cây bụi thi công mỗi ngày"></canvas></div></div>
@@ -475,7 +479,7 @@ function enter(r){role=r;
  $('hdr').classList.remove('hide');$('app').classList.remove('hide');
  $('who').textContent='👤 '+ACC[r].n;$('who').classList.toggle('hide',r!=='admin');
  $('adminAccess').classList.toggle('hide',r==='admin');$('adminExit').classList.toggle('hide',r!=='admin');
- ['bNewP','sbAddP','bEditP','bQuick','sbQuick'].forEach(x=>$(x).classList.toggle('hide',r!=='admin'));$('bAdd').classList.toggle('hide',r!=='admin');$('bSV').classList.toggle('hide',r!=='admin');$('bAssign').classList.toggle('hide',r!=='admin');$('sideNav').querySelector('button[onclick="openSV()"]').classList.toggle('hide',r!=='admin');
+ ['bNewP','sbAddP','bEditP'].forEach(x=>$(x).classList.toggle('hide',r!=='admin'));$('bAdd').classList.toggle('hide',r!=='admin');$('bSV').classList.remove('hide');$('bQuick').innerHTML=r==='admin'?'✍️ Nhập nhanh &amp; nhật ký':'📋 Nhật ký thi công';$('sbQuick').querySelector('.stxt').textContent=r==='admin'?'Nhập nhanh hôm nay':'Nhật ký thi công';$('bAssign').classList.toggle('hide',r!=='admin');
  route();}
 function logout(){enter('manager')}
 const ADMIN_HASH='7676aaafb027c825bd9abab78b234070e702752f625b752e55e55b48e607e358';
@@ -672,12 +676,23 @@ function journalOf(pid,iid){const it=(D[pid]||[]).find(x=>x.id===iid),out=[];if(
    const tl=new Set((g.tlog||[]).map(t=>t.lid));(g.log||[]).filter(k=>!tl.has(k.id)).forEach(k=>out.push({d:k.d,stage:g.name,name:g.name+' (trước khi có bảng chi tiết)',unit:g.unit,q:k.q,by:k.by,adj:k.adj,del:`delJ('${pid}','${iid}','${g.id}','l','${k.id}')`}))}
   else(g.log||[]).forEach(k=>out.push({d:k.d,stage:g.name,name:g.name,unit:g.unit,q:k.q,by:k.by,adj:k.adj,del:`delJ('${pid}','${iid}','${g.id}','l','${k.id}')`}))});
  return out.sort((a,b)=>b.d.localeCompare(a.d))}
+function qjSet(d){qk.jd=d||localToday();renderQuick()}
+function qjShift(n){qjSet(addDays(qk.jd||localToday(),n))}
+function dayJournalHtml(){const d=qk.jd||(qk.jd=localToday());let any=false,body='';
+ P.forEach(p=>{let rows='';(D[p.id]||[]).forEach(it=>{const j=journalOf(p.id,it.id).filter(x=>x.d===d);if(!j.length)return;any=true;
+  const m2=j.filter(x=>nu(x.unit)==='m²').reduce((a,x)=>a+x.q,0);
+  rows+=`<tr style="background:var(--soft)"><td colspan="4"><b>${esc(it.name)}</b>${m2?` • tổng <b>${nf(Math.round(m2*100)/100)}</b> m²`:''}</td></tr>`+j.map(x=>`<tr><td>${esc(x.stage)}</td><td>${esc(x.name)}${x.adj?' <span class="mute">(điều chỉnh)</span>':''}</td><td><b>${x.q>0?'+':''}${nf(x.q)}</b> ${esc(x.unit)}</td><td>${esc(x.by||'')}</td></tr>`).join('')});
+  if(rows)body+=`<h3 style="margin:14px 0 6px;color:var(--red)">${esc(p.name)}</h3><div class="tw"><table style="min-width:520px"><thead><tr><th style="width:150px">Bước</th><th>Loại cây</th><th style="width:140px">Khối lượng</th><th style="width:150px">Người nhập</th></tr></thead><tbody>${rows}</tbody></table></div>`});
+ return `<div class="card"><span class="eyebrow">NHẬT KÝ THI CÔNG TRONG NGÀY</span>
+ <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn sm ghost" onclick="qjShift(-1)" aria-label="Ngày trước">‹</button><input type="date" value="${d}" max="${localToday()}" onchange="qjSet(this.value)" style="width:auto"><button type="button" class="btn sm ghost" onclick="qjShift(1)" ${d>=localToday()?'disabled':''} aria-label="Ngày sau">›</button><button type="button" class="btn sm" onclick="qjSet('')">Hôm nay</button><b style="margin-left:6px">${fd(d)}</b></div>
+ ${any?body:'<div class="mute" style="margin-top:10px">Chưa có nhật ký thi công trong ngày này.</div>'}</div>`}
 function quickSel(f,v){qk[f]=v;if(f==='pid'){qk.iid=((D[v]||[])[0]||{}).id||''}renderQuick()}
 function renderQuick(){const box=$('quickBox');if(!box)return;
  if(!qk.pid||!P.some(x=>x.id===qk.pid))qk.pid=P[0].id;
  const items=D[qk.pid]||[];if(!items.some(x=>x.id===qk.iid))qk.iid=(items[0]||{}).id||'';if(!qk.d)qk.d=localToday();
  const it=items.find(x=>x.id===qk.iid),ed=can();
- let h=`<div class="card"><span class="eyebrow">NHẬP NHANH TRONG NGÀY</span><h2 style="margin:4px 0 8px">Nhập khối lượng thi công</h2>
+ let h=dayJournalHtml();if(!ed){box.innerHTML=h;return}
+ h+=`<div class="card"><span class="eyebrow">NHẬP NHANH TRONG NGÀY</span><h2 style="margin:4px 0 8px">Nhập khối lượng thi công</h2>
  <div class="row" style="gap:10px;align-items:end"><label style="flex:1;min-width:150px">Dự án<select onchange="quickSel('pid',this.value)">${P.map(x=>`<option value="${x.id}" ${x.id===qk.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  <label style="flex:1;min-width:150px">Hạng mục<select onchange="quickSel('iid',this.value)">${items.map(x=>`<option value="${x.id}" ${x.id===qk.iid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  <label style="min-width:150px">Ngày thi công<input type="date" value="${qk.d}" max="${localToday()}" onchange="qk.d=this.value||localToday()"></label></div>`;
@@ -757,8 +772,8 @@ $('fa').addEventListener('submit',()=>{PS[cur]=[...$('al').querySelectorAll('inp
 function setLead(iid,gid,v){if(!can())return;const g=gs(iid,gid);g.lead=v;stamp(g);logAction('Đổi đầu mối',g.name+' → '+(svn(v)||'Chưa gán'),cur,D[cur].find(x=>x.id===iid)?.name);save();refresh()}
 function setStNote(iid,gid,v){if(!can())return;const g=gs(iid,gid);g.note=v;stamp(g);logAction('Cập nhật ghi chú bước',g.name,cur,D[cur].find(x=>x.id===iid)?.name);save()}
 function setNote(v){if(!can())return;D[cur].find(x=>x.id===curItem).note=v;stamp(D[cur].find(x=>x.id===curItem));logAction('Cập nhật ghi chú hạng mục',D[cur].find(x=>x.id===curItem).name,cur);save()}
-function openSV(){if(!can())return;renderSV();$('dlgS').showModal()}
-function renderSV(){$('sl').innerHTML=SV.length?SV.map(v=>{const n=Object.values(D).flat().filter(i=>i.sup===v.id).length;return `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(v.name)}</b><div class="mute">${esc(v.phone)||'—'} • ${n} hạng mục</div></div><div class="row" style="gap:6px;justify-content:flex-end"><button type="button" class="btn sm" onclick="editSV('${v.id}')">Sửa</button><button type="button" class="btn sm ghost" onclick="delSV('${v.id}')">Xóa</button></div></div>`}).join(''):'<p class="mute">Chưa có giám sát.</p>'}
+function openSV(){renderSV();$('fsv').classList.toggle('hide',!can());$('dlgS').showModal()}
+function renderSV(){$('sl').innerHTML=SV.length?SV.map(v=>{const n=Object.values(D).flat().filter(i=>i.sup===v.id).length;return `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(v.name)}</b><div class="mute">${esc(v.phone)||'—'} • ${n} hạng mục</div></div>${can()?`<div class="row" style="gap:6px;justify-content:flex-end"><button type="button" class="btn sm" onclick="editSV('${v.id}')">Sửa</button><button type="button" class="btn sm ghost" onclick="delSV('${v.id}')">Xóa</button></div>`:''}</div>`}).join(''):'<p class="mute">Chưa có giám sát.</p>'}
 $('fsv').addEventListener('submit',e=>{e.preventDefault();const n=$('nsN').value.trim();if(!n)return;SV.push({id:uid(),name:n,phone:$('nsP').value.trim()});logAction('Thêm giám sát',n,cur);$('fsv').reset();save();renderSV()});
 function editSV(id){if(!can())return;const v=SV.find(x=>x.id===id);if(!v)return;
  const name=prompt('Họ tên giám sát:',v.name);if(name===null)return;
