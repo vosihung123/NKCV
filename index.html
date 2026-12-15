@@ -132,6 +132,17 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .project-dashboard-card .dashcardhead{margin:-2px -2px 10px;padding:8px 10px;background:var(--soft);border-radius:7px;color:var(--red);font-size:17px;font-weight:800;letter-spacing:.2px;text-transform:uppercase}
 .project-dashboard-card .dashcardhead span:last-child{font-size:24px}
 @media(max-width:700px){.project-dashboard-card .dashcardhead{font-size:15px}}
+.items#items{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.items .it.ic{padding:8px 10px;border-left-width:5px;border-radius:10px}
+.items .it.ic>.row b{font-size:13px!important}
+.items .trio{gap:4px;margin-top:6px}
+.items .trioname{font-size:11px;margin-bottom:3px}
+.items .ring{width:44px;height:44px}
+.items .ring b{font-size:11px}
+.items .trionum{font-size:10px;margin-top:3px;line-height:1.35}
+.items .it.ic .mute{font-size:11px;margin-top:3px}
+@media(max-width:700px){.items#items{grid-template-columns:1fr 1fr}}
+.items .dashlegend{display:none!important}
 .sg.autoq{display:none}
 .attachment-area{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
 .attachment-link{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
