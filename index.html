@@ -128,6 +128,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 @media(max-width:700px){#sideNav>div:last-child{display:none}.top{gap:6px}.top .t2{letter-spacing:0}}
 
 /* controls */
+.sg.autoq{display:none}
 .attachment-area{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
 .attachment-link{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
 .attachment-link a{color:#9E1422;font-weight:700;overflow-wrap:anywhere}
@@ -374,7 +375,16 @@ function migrateV6(){
  P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(!isChk(g))return;
   if(g.plan!==1||(g.done!==0&&g.done!==1)){g.done=g.plan>0&&g.done>=g.plan?1:0;g.plan=1}
   g.unit='';if(g.done>=1){g.status='done';if(!g.completedAt)g.completedAt=localToday()}else{if(g.status==='done'||g.status==='doing')g.status='todo';delete g.completedAt}})))}
-function ensureTrackingStages(){migrateV6();addDt975P3();fixP3Trees();P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
+function seedTrees(){
+ const T=(n,u,p,d)=>({id:uid(),name:n,unit:u,plan:p,done:d||0});
+ const p3=(D.dt975||[]).find(i=>i.id==='dt975_p3');
+ if(p3)p3.stages.forEach(g=>{if(g.trees)return;
+  if(g.name==='Thi công cây lớn')g.trees=[T('Chà là','Cây',377,377),T('Me tây','Cây',278,278)];
+  if(g.name==='Thi công cây bụi')g.trees=[T('Chuối ta','Khóm',103),T('Huỳnh liên tree','Cây',142),T('Chuối rẻ quạt','Cây',106),T('Chuối phượng hoàng','Cây',81),T('Đủng đỉnh','Cây',206),T('Mỏ két thái hoa vàng','m²',1721),T('Huỳnh anh','m²',1262),T('Dâm bụt thái','m²',1587),T('Mai vạn phúc','m²',620),T('Hoa giấy thảm','m²',7397),T('Hồng lộc','m²',584),T('Huỳnh liên','m²',1454),T('Lài tây','m²',1670),T('Chuối hoa cam','m²',349),T('Náng (Đại tướng quân)','m²',976),T('Trúc mây','m²',1375),T('Trúc bách hợp','m²',742),T('Phúc lộc thọ','m²',2591),T('Cỏ nhung','m²',10407)]});
+ const lr=(D.lrt||[])[0];
+ if(lr&&lr.name==='Hoa giấy LRT')lr.stages.forEach(g=>{if(g.name==='Thi công cây bụi'&&!g.trees)g.trees=[T('Hoa giấy','m²',65000,Math.min(g.done||0,65000))]});
+ P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(hasTrees(g))syncTrees(g)})))}
+function ensureTrackingStages(){migrateV6();addDt975P3();fixP3Trees();seedTrees();P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(RENAME[g.name])g.name=RENAME[g.name]})));
  P.forEach(p=>(D[p.id]||[]).forEach(addShrubStage))}
 function addShrubStage(i){
  if(i.bui)return;i.bui=1;const a=i.stages||[],k=a.findIndex(g=>g.name==='Thi công cây lớn');
@@ -600,6 +610,30 @@ function delLog(iid,gid,lid){if(!can()||!confirm('Xóa dòng nhập này và tr�
  g.log=g.log.filter(x=>x.id!==lid);g.done=Math.min(g.plan,Math.max(0,Math.round((g.done-k.q)*1000)/1000));syncSt(g);afterQty(iid,g,'Xóa dòng khối lượng',fd(k.d)+' '+nf(k.q)+' '+g.unit)}
 const logHtml=(iid,g)=>{const a=[...(g.log||[])].sort((x,y)=>y.d.localeCompare(x.d));if(!a.length)return '';
  return `<details style="margin-top:6px"><summary class="mute" style="cursor:pointer">Nhật ký khối lượng (${a.length})</summary>${a.slice(0,30).map(k=>`<div class="mute" style="display:flex;gap:8px;justify-content:space-between;padding:3px 0;font-size:13px"><span>${fd(k.d)} • <b>${k.q>0?'+':''}${nf(k.q)}</b> ${esc(g.unit)}${k.adj?' (điều chỉnh lũy kế)':''} • ${esc(k.by||'')}</span>${can()?`<button type="button" class="btn sm ghost" onclick="delLog('${iid}','${g.id}','${k.id}')">✕</button>`:''}</div>`).join('')}</details>`};
+const isTree=g=>g.name==='Thi công cây lớn'||g.name==='Thi công cây bụi';
+const nu=u=>String(u||'').toLowerCase().replace('m2','m²').trim();
+const treeRows=g=>(g.trees||[]).filter(r=>nu(r.unit)===nu(g.unit));
+const hasTrees=g=>isTree(g)&&treeRows(g).length>0;
+const treeOpenSet=new Set();
+function syncTrees(g){const a=treeRows(g);if(!a.length)return;
+ const P0=a.reduce((x,r)=>x+Math.max(0,+r.plan||0),0),D0=a.reduce((x,r)=>x+Math.min(Math.max(0,+r.done||0),Math.max(0,+r.plan||0)),0);
+ g.plan=P0>0?Math.round(P0*1000)/1000:1;g.done=Math.round(D0*1000)/1000;delete g.noQty;syncSt(g)}
+function treeAct(iid,g,act,det){syncTrees(g);afterQty(iid,g,act,det)}
+function addTree(iid,gid){if(!can())return;const g=gs(iid,gid);g.trees=g.trees||[];g.trees.push({id:uid(),name:'Loại cây mới',unit:g.unit,plan:0,done:0});treeOpenSet.add(gid);treeAct(iid,g,'Thêm loại cây','Loại cây mới')}
+function delTree(iid,gid,tid){if(!can())return;const g=gs(iid,gid),r=(g.trees||[]).find(x=>x.id===tid);if(!r||!confirm('Xóa "'+r.name+'" khỏi danh sách?'))return;g.trees=g.trees.filter(x=>x.id!==tid);treeAct(iid,g,'Xóa loại cây',r.name)}
+function setTree(iid,gid,tid,f,v){if(!can())return;const g=gs(iid,gid),r=(g.trees||[]).find(x=>x.id===tid);if(!r)return;
+ if(f==='name'||f==='unit'){r[f]=String(v).trim();if(f==='name'&&!r.name)r.name='(chưa đặt tên)'}
+ else{let n=parseFloat(v);if(!(n>=0))n=0;r[f]=n;if(r.done>r.plan&&f==='plan')r.done=r.plan;if(f==='done'&&r.done>r.plan)r.done=r.plan}
+ treeAct(iid,g,'Cập nhật chi tiết cây',r.name+': '+nf(r.done)+'/'+nf(r.plan)+' '+r.unit)}
+function treePanel(i,g){const a=g.trees||[],ed=can(),open=treeOpenSet.has(g.id);
+ const rp=r=>r.plan>0?Math.min(100,Math.round(r.done/r.plan*1000)/10):0;
+ const inp=(r,f,t,st)=>ed?`<input type="${t}" ${t==='number'?'min="0" step="any"':''} value="${esc(r[f])}" onchange="setTree('${i.id}','${g.id}','${r.id}','${f}',this.value)" style="${st||''};padding:5px 7px;font-size:14px;width:100%">`:(t==='number'?nf(r[f]):esc(r[f]));
+ const m=treeRows(g),tp=m.reduce((x,r)=>x+(+r.plan||0),0),td=m.reduce((x,r)=>x+Math.min(+r.done||0,+r.plan||0),0);
+ return `<details class="treebox" ${open?'open':''} ontoggle="this.open?treeOpenSet.add('${g.id}'):treeOpenSet.delete('${g.id}')" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--red)">▸ Chi tiết từng loại cây (${a.length} loại)</summary>
+ <div class="tw" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>Tên cây</th><th style="width:90px">Đơn vị tính</th><th style="width:110px">SL kế hoạch</th><th style="width:110px">SL đã thi công</th><th style="width:90px">% hoàn thành</th>${ed?'<th style="width:44px"></th>':''}</tr></thead><tbody>
+ ${a.length?a.map(r=>`<tr><td>${inp(r,'name','text')}</td><td>${inp(r,'unit','text')}</td><td>${inp(r,'plan','number')}</td><td>${inp(r,'done','number')}</td><td><b>${rp(r)}%</b></td>${ed?`<td><button type="button" class="btn sm ghost" onclick="delTree('${i.id}','${g.id}','${r.id}')" aria-label="Xóa">✕</button></td>`:''}</tr>`).join('')+(m.length?`<tr style="background:var(--soft);font-weight:700"><td>Tổng (${esc(g.unit)})</td><td>${esc(g.unit)}</td><td>${nf(tp)}</td><td>${nf(td)}</td><td>${tp?Math.round(td/tp*1000)/10:0}%</td>${ed?'<td></td>':''}</tr>`:''):`<tr><td colspan="${ed?6:5}" class="mute">Chưa có loại cây nào.</td></tr>`}
+ </tbody></table></div>${ed?`<button type="button" class="btn sm" style="margin-top:8px" onclick="addTree('${i.id}','${g.id}')">＋ Thêm loại cây</button>`:''}
+ <div class="mute" style="margin-top:6px">Tiến độ của bước tính từ các dòng có đơn vị <b>${esc(g.unit)}</b>; dòng khác đơn vị chỉ để theo dõi.</div></details>`}
 function toggleChk(iid,gid,on){if(!can()){refresh();return}const g=gs(iid,gid);if(!g)return;g.plan=1;g.done=on?1:0;
  if(on){g.status='done';g.completedAt=localToday()}else{g.status='todo';delete g.completedAt}
  afterQty(iid,g,on?'Tick checklist hoàn thành':'Bỏ tick checklist',on?'xong':'chưa xong')}
@@ -663,11 +697,11 @@ function renderItem(){const i=D[cur].find(x=>x.id===curItem),p=P.find(x=>x.id===
  <div class="row" style="flex-wrap:nowrap;gap:8px;margin:8px 0"><div class="bar ${w>=100?'done':''}" style="flex:1"><i style="width:${w}%"></i></div><b style="font-size:13px">${w}%</b></div>
  <div class="mute">${HINT[g.name]?'<i>'+HINT[g.name]+'</i><br>':''}Trọng số: <b>${wt(g)}</b> • Kế hoạch theo thời gian: <b>${spl(g)}%</b> • ${upTxt(g)}<br>Bắt đầu dự kiến: <b>${fd(g.startDate)}</b> • Deadline: <b>${fd(g.due)}</b> • Ngày hoàn thành thực tế: <b>${g.completedAt?fd(g.completedAt):'Chưa ghi nhận'}</b>${dl===null||g.status==='done'?'':dl<0?` • <b style="color:var(--bad)">quá ${-dl} ngày</b>`:` • còn ${dl} ngày`}<br>Kế hoạch: ${nf(g.plan)} ${esc(g.unit)} • Còn thiếu: <b>${nf(g.plan-g.done)} ${esc(g.unit)}</b></div>
  <div class="mute" style="margin-top:6px">👤 Đầu mối: ${can()?`<select aria-label="Đầu mối" onchange="setLead('${i.id}','${g.id}',this.value)" style="width:auto;max-width:200px;padding:3px 6px;font-size:13px;border-radius:8px">${svOpts(g.lead)}</select>`:(g.lead?`<b>${esc(svn(g.lead))}</b>`:'<b style="color:var(--bad)">Chưa có đầu mối</b>')}</div>
- ${can()?`<div class="sg" style="border:0;padding-bottom:0"><div class="ctl"><select aria-label="Trạng thái" onchange="setSt('${i.id}','${g.id}',this.value)">${Object.entries(SL).map(([c,m])=>`<option value="${c}" ${c===g.status?'selected':''}>${m}</option>`).join('')}</select>
+ ${can()?`<div class="sg${hasTrees(g)?' autoq':''}" style="border:0;padding-bottom:0"><div class="ctl"><select aria-label="Trạng thái" onchange="setSt('${i.id}','${g.id}',this.value)">${Object.entries(SL).map(([c,m])=>`<option value="${c}" ${c===g.status?'selected':''}>${m}</option>`).join('')}</select>
  <label style="margin:0;text-transform:none">Lũy kế tổng</label><input type="number" min="0" max="${g.plan}" step="any" value="${g.done}" onchange="setDone('${i.id}','${g.id}',this.value)"><span class="mute">/ KH</span><input type="number" min="0.01" step="any" value="${g.plan}" aria-label="Số lượng kế hoạch" title="Số lượng kế hoạch" onchange="setPlan('${i.id}','${g.id}',this.value)"><span class="mute">${esc(g.unit)}</span></div>
  <div class="ctl" style="margin-top:6px"><label style="margin:0;text-transform:none">Nhập theo ngày</label><input type="date" id="dd_${g.id}" value="${localToday()}" style="max-width:150px"><input type="number" id="dq_${g.id}" min="0" step="any" placeholder="SL trong ngày" style="max-width:130px"><button type="button" class="btn sm" onclick="addDaily('${i.id}','${g.id}')">＋ Cộng vào lũy kế</button></div></div>
  <textarea aria-label="Ghi chú bước" placeholder="Ghi chú tình trạng bước này..." onchange="setStNote('${i.id}','${g.id}',this.value)" style="min-height:56px;margin-top:6px;font-size:14px">${esc(g.note||'')}</textarea>`:`<div class="mute" style="margin-top:4px">Lũy kế: <b>${nf(g.done)}</b> / ${nf(g.plan)} ${esc(g.unit)}</div>${g.note?`<div class="mute" style="margin-top:6px;white-space:pre-wrap">📝 ${esc(g.note)}</div>`:''}`}
- ${logHtml(i.id,g)}</div>`}).join('');
+ ${isTree(g)?treePanel(i,g):''}${logHtml(i.id,g)}</div>`}).join('');
  renderIssues(i);$('inote').value=i.note||'';$('inote').readOnly=!can();$('inote').placeholder=can()?'Ghi chú tình hình, khó khăn, đề xuất...':'(Chưa có ghi chú)';
  const dark=false,tc=dark?'#d6d3d1':'#475569',col={'t-ok':'#059669','t-late':'#dc2626','t-run':'#d97706','t-gray':'#9ca3af'};
  if(chart2)chart2.destroy();
