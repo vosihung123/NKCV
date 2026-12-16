@@ -214,11 +214,11 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhập nhanh hôm nay</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
+<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbUpdate" onclick="openUpdate()"><span class="sico">✎</span><span class="stxt">Cập nhật tiến độ</span></button><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhật ký thi công</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
 <header id="hdr">
  <div class="top">
   <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
-  <div class="user"><span class="pill hide" id="who"></span><button class="btn sm" id="adminAccess" style="background:var(--gold);color:#3b0a12" onclick="openAdminLogin()">✎ Cập nhật</button><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát chế độ cập nhật</button></div>
+  <div class="user"><span class="pill hide" id="who"></span><button class="btn sm hide" id="adminExit" style="background:rgba(0,0,0,.25)" onclick="logout()">Thoát chế độ cập nhật</button></div>
  </div>
 </header>
 
@@ -464,8 +464,8 @@ function enter(r){role=r;
  if(r==='admin'&&dbEmpty&&dbReady){dbEmpty=false;Object.keys(last).forEach(k=>delete last[k]);setTimeout(save,0)}
  $('hdr').classList.remove('hide');$('app').classList.remove('hide');
  $('who').textContent='👤 '+ACC[r].n;$('who').classList.toggle('hide',r!=='admin');
- $('adminAccess').classList.toggle('hide',r==='admin');$('adminExit').classList.toggle('hide',r!=='admin');
- ['bNewP','sbAddP','bEditP'].forEach(x=>$(x).classList.toggle('hide',r!=='admin'));$('bAdd').classList.toggle('hide',r!=='admin');$('bSV').classList.remove('hide');$('bQuick').innerHTML=r==='admin'?'✍️ Nhập nhanh &amp; nhật ký':'📋 Nhật ký thi công';$('sbQuick').querySelector('.stxt').textContent=r==='admin'?'Nhập nhanh hôm nay':'Nhật ký thi công';$('bAssign').classList.toggle('hide',r!=='admin');
+ $('adminExit').classList.toggle('hide',r!=='admin');
+ ['bNewP','sbAddP','bEditP'].forEach(x=>$(x).classList.toggle('hide',r!=='admin'));$('bAdd').classList.toggle('hide',r!=='admin');$('bSV').classList.remove('hide');$('bQuick').innerHTML=r==='admin'?'✍️ Nhập nhanh &amp; nhật ký':'📋 Nhật ký thi công';$('sbQuick').querySelector('.stxt').textContent='Nhật ký thi công';$('bAssign').classList.toggle('hide',r!=='admin');
  route();}
 function logout(){enter('manager')}
 const ADMIN_HASH='7676aaafb027c825bd9abab78b234070e702752f625b752e55e55b48e607e358';
@@ -473,12 +473,12 @@ async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEn
 function openAdminLogin(){if(role==='admin')return;$('adminPass').value='';$('adminErr').textContent='';$('dlgLogin').showModal();$('adminPass').focus()}
 $('fProj').addEventListener('submit',saveProj);
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha256($('adminPass').value)}catch(x){$('adminErr').textContent='Trình duyệt không hỗ trợ kiểm tra mật khẩu (cần https hoặc localhost).';return}
- if(h===ADMIN_HASH){$('dlgLogin').close();enter('admin')}else $('adminErr').textContent='Sai mật khẩu Admin.'});
+ if(h===ADMIN_HASH){$('dlgLogin').close();enter('admin');if(upWant){upWant=false;openUpdate()}}else $('adminErr').textContent='Sai mật khẩu Admin.'});
 function go(id){cur=id;location.hash=id;route()}
-function route(){if(!role)return;const qk0=location.hash==='#quick';const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
- $('home').classList.toggle('hide',!!cur||qk0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():qk0?renderQuick():home()}
+function route(){if(!role)return;const up0=location.hash==='#update',qk0=location.hash==='#quick'||up0;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
+ $('home').classList.toggle('hide',!!cur||qk0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():up0?renderUpdate():qk0?renderQuick():home();$('sbUpdate').classList.toggle('active',up0);if(up0)$('navHome').classList.remove('active')}
 function openItem(id){location.hash=cur+'-'+id;route()}
-function refresh(){location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
+function refresh(){location.hash==='#update'?renderUpdate():location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
 window.addEventListener('hashchange',route);
 
 // Bản đồ vị trí dự án (toạ độ mặc định chỉ là gần đúng)
@@ -715,6 +715,26 @@ function saveQuick(){if(!can())return;const it=(D[qk.pid]||[]).find(x=>x.id===qk
  if(!n){$('quickMsg').textContent='Chưa có số lượng nào để lưu.';return}
  touched.forEach(g=>stamp(g));stamp(it);logAction('Nhập nhanh khối lượng',n+' dòng ngày '+fd(d),qk.pid,it.name);save();renderQuick();
  $('quickMsg').textContent='Đã lưu '+n+' dòng ngày '+fd(d)+(cut?' ('+cut+' dòng bị cắt về phần còn lại)':'')+'.'}
+// Bảng cập nhật tiến độ theo ngày cho tất cả hạng mục
+let upWant=false;const upShut=new Set();
+function openUpdate(){toggleSide(false);if(!can()){upWant=true;openAdminLogin();return}location.hash==='#update'?route():location.hash='update'}
+function renderUpdate(){const box=$('quickBox');if(!can()){box.innerHTML='<div class="card"><h2 style="margin:0 0 8px">Cập nhật tiến độ</h2><div class="mute" style="margin-bottom:10px">Đăng nhập quyền Admin để nhập khối lượng.</div><button class="btn" onclick="openUpdate()">Đăng nhập</button></div>';return}
+ if(!qk.d)qk.d=localToday();
+ let h=`<div class="card"><span class="eyebrow">CẬP NHẬT TIẾN ĐỘ THEO NGÀY</span><div class="row" style="gap:10px;align-items:end;margin-top:8px"><label style="max-width:200px">Ngày thi công<input type="date" value="${qk.d}" max="${localToday()}" onchange="qk.d=this.value||localToday()"></label><button type="button" class="btn" onclick="saveUpdate()">💾 Lưu tất cả</button></div><div class="mute" style="margin-top:6px">Nhập khối lượng làm thêm trong ngày, số này tự cộng vào lũy kế. Số vượt phần còn lại sẽ được cắt bớt.</div><div id="upMsg" class="mute" role="status"></div></div>`;
+ P.forEach(p=>(D[p.id]||[]).forEach(i=>{h+=`<details class="card" data-k="${i.id}" ${upShut.has(i.id)?'':'open'} ontoggle="this.open?upShut.delete(this.dataset.k):upShut.add(this.dataset.k)"><summary style="cursor:pointer"><b>${esc(p.name.replace(/^Dự án /i,''))} • ${esc(i.name)}</b> <span class="mute">${pct(i)}%</span></summary><div class="tw" style="margin-top:10px"><table style="min-width:620px;table-layout:fixed"><thead><tr><th>Công việc</th><th style="width:60px">ĐVT</th><th style="width:100px">Kế hoạch</th><th style="width:90px">Lũy kế</th><th style="width:100px">Còn lại</th><th style="width:130px">Làm trong ngày</th></tr></thead><tbody>`;
+  rs(i).forEach(g=>{const tr=hasTrees(g);(tr?treeRows(g):[g]).forEach(r=>{const rem=Math.max(0,Math.round(((+r.plan||0)-(+r.done||0))*1000)/1000),ok=tr||!g.noQty;
+   h+=`<tr><td>${esc(g.name)}${tr?' – '+esc(r.name):''}</td><td>${esc(r.unit)}</td><td>${ok?nf(+r.plan||0):'—'}</td><td>${ok?nf(+r.done||0):'—'}</td><td>${ok?nf(rem):'—'}</td><td>${ok&&rem>0?`<input type="number" min="0" step="any" inputmode="decimal" aria-label="Khối lượng làm trong ngày" data-p="${p.id}" data-i="${i.id}" data-g="${g.id}" data-r="${r.id}" placeholder="0" style="padding:5px 7px;font-size:14px;width:100%">`:(ok?'<span class="tag done">Đủ</span>':'<span class="mute">Chưa có KH</span>')}</td></tr>`})});
+  h+='</tbody></table></div></details>'}));
+ box.innerHTML=h}
+function saveUpdate(){if(!can())return;const d=qk.d||localToday();if(d>localToday()){alert('Không nhập cho ngày trong tương lai.');return}
+ let n=0,cut=0;const touched=new Map();
+ document.querySelectorAll('#quickBox input[data-p]').forEach(inp=>{const v=parseFloat(inp.value);if(!(v>0))return;const {p,i,g:gid,r:rid}=inp.dataset,g=gsp(p,i,gid);if(!g)return;let got=0;
+  if(rid!==g.id){const r=(g.trees||[]).find(x=>x.id===rid);if(r)got=applyTreeQty(g,r,v,d,0)||0}
+  else{got=Math.round(Math.max(0,Math.min(v,g.plan-g.done))*1000)/1000;if(got){g.done=Math.round((g.done+got)*1000)/1000;addLog(g,got,d);syncSt(g)}}
+  if(got<v)cut++;if(got){n++;stamp(g);const it=D[p].find(x=>x.id===i);stamp(it);touched.set(i,[p,it.name])}});
+ if(!n){$('upMsg').textContent='Chưa có số lượng nào để lưu.';return}
+ touched.forEach(([p,name])=>logAction('Cập nhật tiến độ ngày',fd(d),p,name));save();renderUpdate();
+ $('upMsg').textContent='Đã lưu '+n+' dòng ngày '+fd(d)+(cut?' ('+cut+' dòng được cắt về phần còn lại)':'')+'.'}
 const PROD_COL=['#9E1422','#B7791F','#2F6F8F','#4D7C0F','#7C3AED'];let prodChart=null;
 function prodStats(pid,name){const gl=(D[pid]||[]).flatMap(i=>i.stages.filter(g=>g.name===name&&!g.noQty)),t=today(),from7=addDays(t,-6);
  const plan=gl.reduce((x,g)=>x+g.plan,0),done=gl.reduce((x,g)=>x+g.done,0),rem=Math.max(0,plan-done);
