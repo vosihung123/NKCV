@@ -265,7 +265,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
      <button class="btn sm ok" onclick="exportXlsx()">⬇ Excel dự án</button><button class="btn sm" onclick="exportXlsxAll()">▦ Excel tổng hợp</button><button class="btn sm ghost" onclick="printReport()">▤ Xuất PDF</button>
         </div>
    </div>
-   <div class="stats" id="stats" style="margin-top:14px"></div>
+   <div id="pqty" style="margin-top:14px"></div><div class="stats" id="stats" style="margin-top:14px"></div>
    <div id="ptrio"></div>
   </div>
   <div class="card">
@@ -601,13 +601,19 @@ function home(){setTimeout(renderMap,0);
  $('navHome').classList.add('active');P.forEach(p=>$('nav-'+p.id).classList.remove('active'));
 }
 
+// Bảng khối lượng tổng quan của dự án (đầu trang dự án)
+function qtyTable(items){const rows=workOf(items).map((w,k)=>{const name=WORKS[k][0],dues=items.flatMap(i=>(i.stages||[]).filter(g=>g.name===name&&!(g.noQty&&g.plan===1&&!g.done)).map(g=>g.due)).filter(Boolean).sort(),due=dues.length?dues[dues.length-1]:'';
+  const left=Math.max(0,w.plan-w.done),ok=w.plan>0&&w.done>=w.plan,lt=!ok&&due&&due<today();
+  const tg=!w.plan?'<span class="tag t-gray">Chưa có KH</span>':ok?'<span class="tag t-ok">Hoàn thành</span>':lt?'<span class="tag t-late">Quá hạn</span>':w.done>0?'<span class="tag t-run">Đang thi công</span>':'<span class="tag t-gray">Chưa bắt đầu</span>';
+  return `<tr><td><b>${esc(w.label)}</b></td><td>${esc(w.unit)}</td><td style="text-align:right">${w.plan?fmtQty(w.plan):'—'}</td><td style="text-align:right"><b>${fmtQty(w.done)}</b></td><td style="text-align:right">${w.plan?fmtQty(left):'—'}</td><td style="min-width:140px"><div style="display:flex;align-items:center;gap:8px"><div class="bar ${ok?'done':''}" style="flex:1"><i style="width:${w.plan?Math.min(100,w.done/w.plan*100):0}%"></i></div><b style="min-width:42px;text-align:right">${w.plan?w.pct+'%':'—'}</b></div></td><td>${due?fd(due):'—'}</td><td>${tg}</td></tr>`}).join('');
+ return `<div class="eyebrow" style="margin-bottom:8px">Bảng khối lượng tổng quan</div><div class="tw"><table style="min-width:640px"><thead><tr><th>Hạng mục thi công</th><th>ĐV</th><th style="text-align:right">Kế hoạch</th><th style="text-align:right">Đã thi công</th><th style="text-align:right">Còn lại</th><th>Tiến độ</th><th>Hạn cuối</th><th>Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function render(){
  $('navHome').classList.remove('active');P.forEach(x=>$('nav-'+x.id).classList.toggle('active',x.id===cur));
  const p=P.find(x=>x.id===cur),items=D[cur],q=$('q').value.trim().toLowerCase();
  $('eb').textContent=(role==='admin'?ACC[role].n+' • ':'')+'Phòng TKDV';$('pt').textContent=p.name;$('pd').textContent=p.desc;
  const done=items.filter(i=>pct(i)>=100).length,l=items.filter(i=>st(i)[1]==='t-late').length;
  $('stats').innerHTML=[['Số hạng mục',items.length],['Hoàn thành TB',avg(items)+'%'],['Đã hoàn thành',done],['Quá hạn',l]].map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]}</div></div>`).join('');
- $('ptrio').innerHTML=trioHtml(items);
+ $('ptrio').innerHTML=trioHtml(items);$('pqty').innerHTML=qtyTable(items);
  $('psv').innerHTML='👷 Giám sát phụ trách dự án: '+(PS[cur].length?PS[cur].map(x=>{const v=SV.find(y=>y.id===x)||{},ph=String(v.phone||'').replace(/[^0-9+]/g,'');return '<b>'+esc(v.name||'')+'</b>'+(ph?' <a href="tel:'+ph+'">📞</a> <a href="https://zalo.me/'+ph+'" target="_blank" rel="noopener">Zalo</a>':'')}).join(' • '):'<b style="color:var(--bad)">Chưa phân công</b>');
  const qsv=$('qs').value;$('qs').innerHTML='<option value="">Tất cả giám sát</option><option value="none">Chưa gán</option>'+SV.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');$('qs').value=qsv;
 const QF=[['','Tất cả'],['late','Quá hạn'],['soon','Sắp đến hạn (7 ngày)'],['none','Chưa gán giám sát']];
