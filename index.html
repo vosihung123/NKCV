@@ -316,9 +316,9 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 
 <dialog id="dlgLogin" style="width:min(420px,94vw)">
  <form id="fLogin" style="margin:0">
-  <h3 style="margin:0 0 8px;color:var(--red)">Khu vực cập nhật của Trợ lý Giám đốc</h3>
-  <div class="mute">Đăng nhập quyền Trợ lý Giám đốc để cập nhật tiến độ và dữ liệu dự án.</div>
-  <label for="adminPass">Mật khẩu Trợ lý Giám đốc</label><input id="adminPass" type="password" required autocomplete="current-password">
+  <h3 style="margin:0 0 8px;color:var(--red)">Khu vực cập nhật của Admin</h3>
+  <div class="mute">Đăng nhập quyền Admin để cập nhật tiến độ và dữ liệu dự án.</div>
+  <label for="adminPass">Mật khẩu Admin</label><input id="adminPass" type="password" required autocomplete="current-password">
   <div class="err" id="adminErr"></div>
   <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" onclick="dlgLogin.close()">Hủy</button><button class="btn">Đăng nhập</button></div>
  </form>
@@ -326,7 +326,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 
 <script>
 if(window.Chart)Chart.defaults.font.size=13;
-const KEY='pq-tiendo-v6',ACC={manager:{n:'Giám đốc • Chỉ xem'},admin:{n:'Trợ lý Giám đốc • Cập nhật'}};
+const KEY='pq-tiendo-v6',ACC={manager:{n:'Giám đốc • Chỉ xem'},admin:{n:'Admin • Cập nhật'}};
 const can=()=>role==='admin';
 const P=[
  {id:'dt975',ic:'🛣️',name:'Dự án đường DT975',desc:'Thi công cây xanh tuyến đường DT975 (P1, P2, P3).'},
@@ -451,7 +451,7 @@ const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.get
 const chartStageLabel=g=>[g.name,'Hạn: '+fd(g.due),'Xong: '+(g.completedAt?fd(g.completedAt):'—')];
 const nf=n=>Number(n).toLocaleString('vi-VN');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function actorName(){return role==='admin'?'Trợ lý Giám đốc':'Giám đốc'}
+function actorName(){return role==='admin'?'Admin':'Giám đốc'}
 function logAction(action,detail,project=cur,item=''){
  const p=P.find(x=>x.id===project);
  AUDIT.push({id:uid(),at:new Date().toISOString(),actor:actorName(),action,detail:String(detail||''),project:p?p.name:'Toàn hệ thống',item:item||''});
@@ -681,7 +681,7 @@ function renderQuick(){const box=$('quickBox');if(!box)return;
  <div class="row" style="gap:10px;align-items:end"><label style="flex:1;min-width:150px">Dự án<select onchange="quickSel('pid',this.value)">${P.map(x=>`<option value="${x.id}" ${x.id===qk.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  <label style="flex:1;min-width:150px">Hạng mục<select onchange="quickSel('iid',this.value)">${items.map(x=>`<option value="${x.id}" ${x.id===qk.iid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
  <label style="min-width:150px">Ngày thi công<input type="date" value="${qk.d}" max="${localToday()}" onchange="qk.d=this.value||localToday()"></label></div>`;
- if(!ed)h+=`<div class="mute" style="margin-top:8px">Chỉ chế độ cập nhật (Trợ lý Giám đốc) mới nhập được. Bạn vẫn xem được nhật ký bên dưới.</div>`;
+ if(!ed)h+=`<div class="mute" style="margin-top:8px">Chỉ chế độ cập nhật (Admin) mới nhập được. Bạn vẫn xem được nhật ký bên dưới.</div>`;
  if(!it)h+=`<div class="mute" style="margin-top:8px">Dự án chưa có hạng mục.</div>`;
  else if(ed){
   h+=`<div class="tw" style="margin-top:10px"><table style="min-width:560px"><thead><tr><th>Loại cây / bước</th><th style="width:70px">ĐVT</th><th style="width:100px">Kế hoạch</th><th style="width:100px">Lũy kế</th><th style="width:100px">Còn lại</th><th style="width:130px">Hôm nay làm thêm</th></tr></thead><tbody>`;
