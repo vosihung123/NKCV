@@ -214,7 +214,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbUpdate" onclick="openUpdate()"><span class="sico">✎</span><span class="stxt">Cập nhật tiến độ</span></button><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhật ký thi công</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
+<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><button class="sidebtn" id="navSC" onclick="toggleSide(false);location.hash='scurve'"><span class="sico">📈</span><span class="stxt">Đường cong tiến độ</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbUpdate" onclick="openUpdate()"><span class="sico">✎</span><span class="stxt">Cập nhật tiến độ</span></button><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhật ký thi công</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
 <header id="hdr">
  <div class="top">
   <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
@@ -248,7 +248,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
    <div class="dashpanel"><h3>▤ Nhật ký cập nhật</h3><div class="dashlist" id="historyList"></div></div>
    <div class="dashpanel"><h3>♧ Cảnh báo và thông báo</h3><div class="dashlist" id="noticeList"></div></div>
   </div>
-  <div class="card" id="controlTools"><div class="row"><div><span class="eyebrow">BÁO CÁO & DỮ LIỆU</span><h3 style="margin:4px 0">Trung tâm báo cáo và sao lưu</h3><div class="mute">Xuất báo cáo toàn bộ các dự án, in PDF hoặc sao lưu dữ liệu đang có.</div></div><div class="row"><button class="btn sm ok" onclick="exportXlsxAll()">⬇ Excel tổng hợp</button><button class="btn sm" onclick="printReport()">▤ In / lưu PDF</button><button class="btn sm" onclick="document.getElementById('xlsxFile').click()">⬆ Nạp tiến độ Excel</button><input id="xlsxFile" type="file" accept=".xlsx" class="hide" onchange="importXlsx(this.files[0]);this.value=''"><button class="btn sm ghost" onclick="backupJSON()">Sao lưu JSON</button><button class="btn sm ghost" onclick="document.getElementById('restoreFile').click()">Khôi phục JSON</button><input id="restoreFile" type="file" accept="application/json,.json" class="hide" onchange="restoreJSON(this.files[0]);this.value=''"></div></div>
+  <div class="card" id="controlTools"><div class="row"><div><span class="eyebrow">BÁO CÁO & DỮ LIỆU</span><h3 style="margin:4px 0">Trung tâm báo cáo và sao lưu</h3><div class="mute">Xuất báo cáo toàn bộ các dự án, in PDF hoặc sao lưu dữ liệu đang có.</div></div><div class="row"><button class="btn sm" onclick="location.hash='scurve'">📈 Đường cong tiến độ</button><button class="btn sm ok" onclick="exportXlsxAll()">⬇ Excel tổng hợp</button><button class="btn sm" onclick="printReport()">▤ In / lưu PDF</button><button class="btn sm" onclick="document.getElementById('xlsxFile').click()">⬆ Nạp tiến độ Excel</button><input id="xlsxFile" type="file" accept=".xlsx" class="hide" onchange="importXlsx(this.files[0]);this.value=''"><button class="btn sm ghost" onclick="backupJSON()">Sao lưu JSON</button><button class="btn sm ghost" onclick="document.getElementById('restoreFile').click()">Khôi phục JSON</button><input id="restoreFile" type="file" accept="application/json,.json" class="hide" onchange="restoreJSON(this.files[0]);this.value=''"></div></div>
   <div id="backupNotice" class="mute" style="margin-top:8px">Sao lưu JSON bao gồm dữ liệu dự án, giám sát và nhật ký hiện có trên thiết bị.</div>
   <details style="margin-top:12px"><summary style="cursor:pointer;color:#7F0F1B;font-weight:700">Lưu ý cấu hình bảo mật và lưu trữ tệp Firebase</summary><div class="mute" style="line-height:1.7;margin-top:8px">File hiện tại vẫn dùng Realtime Database với quyền truy cập theo cấu hình Rules đang có. Mật khẩu Admin nằm trong mã HTML chỉ là khóa giao diện, không phải xác thực an toàn. Trước khi đưa vào vận hành nhiều người dùng, cần bật Firebase Authentication, tạo tài khoản riêng cho Admin/Quản lý/Giám sát, gắn quyền bằng custom claims hoặc bảng phân quyền được bảo vệ, rồi mới áp dụng Database Rules. Ảnh/tài liệu hiện được gắn bằng URL đã tải lên kho lưu trữ; muốn tải tệp trực tiếp cần cấu hình Firebase Storage (bucket, quyền truy cập và Rules).</div></details></div>
  </section>
@@ -282,6 +282,23 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chi tiết từng bước</div><div class="items" id="ist"></div></div>
   <div class="card"><div class="eyebrow">Ghi chú chung</div><textarea id="inote" style="min-height:90px;margin-top:8px" onchange="setNote(this.value)" placeholder="Ghi chú tình hình, khó khăn, đề xuất..."></textarea></div>
   <div class="card" id="issuesCard"></div>
+ </section>
+ <section id="scurve" class="hide" style="display:grid;gap:16px">
+  <div class="card">
+   <button class="btn sm ghost" onclick="go('')" style="margin-bottom:10px">← Về bảng điều khiển</button>
+   <div class="row" style="align-items:flex-end">
+    <div><span class="eyebrow">ĐƯỜNG CONG TIẾN ĐỘ / S-CURVE</span><h2>Kế hoạch và thực tế theo thời gian</h2><div class="mute" id="scNote"></div></div>
+    <div class="row" style="gap:10px;align-items:flex-end">
+     <label style="margin:0">Phạm vi<select id="scP" onchange="scSel.pid=this.value;renderSCurve()" style="width:auto;min-width:180px"></select></label>
+     <label style="margin:0">Chu kỳ<select id="scM" onchange="scSel.mode=this.value;renderSCurve()" style="width:auto"><option value="week">Theo tuần</option><option value="month">Theo tháng</option></select></label>
+     <button class="btn sm ok" onclick="exportSC()">⬇ Excel</button>
+    </div>
+   </div>
+   <div class="stats" id="scStats" style="margin-top:14px"></div>
+  </div>
+  <div class="card"><div class="eyebrow">% hoàn thành lũy kế</div><div class="mute" style="margin:4px 0 8px">Đường đứt nét vàng là kế hoạch theo thời gian, đường đỏ là thực tế theo nhật ký khối lượng.</div><div class="chartwrap" style="height:340px"><canvas id="scC1" role="img" aria-label="Đường cong tiến độ lũy kế: kế hoạch so với thực tế"></canvas></div></div>
+  <div class="card"><div class="eyebrow">Tiến độ đạt được trong từng kỳ</div><div class="mute" style="margin:4px 0 8px">Số điểm % tăng thêm trong mỗi tuần hoặc tháng, so sánh kế hoạch và thực tế.</div><div class="chartwrap" style="height:250px"><canvas id="scC2" role="img" aria-label="Tiến độ tăng thêm theo kỳ: kế hoạch so với thực tế"></canvas></div></div>
+  <div class="card"><div class="eyebrow" style="margin-bottom:10px">Bảng số liệu theo kỳ</div><div class="tw"><table><thead><tr><th>Mốc</th><th>KH lũy kế</th><th>TT lũy kế</th><th>Chênh lệch</th><th>KH trong kỳ</th><th>TT trong kỳ</th></tr></thead><tbody id="scRows"></tbody></table></div></div>
  </section>
 </main>
 
@@ -475,10 +492,10 @@ $('fProj').addEventListener('submit',saveProj);
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha256($('adminPass').value)}catch(x){$('adminErr').textContent='Trình duyệt không hỗ trợ kiểm tra mật khẩu (cần https hoặc localhost).';return}
  if(h===ADMIN_HASH){$('dlgLogin').close();enter('admin');if(upWant){upWant=false;openUpdate()}}else $('adminErr').textContent='Sai mật khẩu Admin.'});
 function go(id){cur=id;location.hash=id;route()}
-function route(){if(!role)return;const up0=location.hash==='#update',qk0=location.hash==='#quick'||up0;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
- $('home').classList.toggle('hide',!!cur||qk0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():up0?renderUpdate():qk0?renderQuick():home();$('sbUpdate').classList.toggle('active',up0);if(up0)$('navHome').classList.remove('active')}
+function route(){if(!role)return;const sc0=location.hash==='#scurve',up0=location.hash==='#update',qk0=location.hash==='#quick'||up0;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
+ $('home').classList.toggle('hide',!!cur||qk0||sc0);$('scurve').classList.toggle('hide',!sc0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():sc0?renderSCurve():up0?renderUpdate():qk0?renderQuick():home();$('sbUpdate').classList.toggle('active',up0);$('navSC').classList.toggle('active',sc0);if(up0||sc0)$('navHome').classList.remove('active')}
 function openItem(id){location.hash=cur+'-'+id;route()}
-function refresh(){location.hash==='#update'?renderUpdate():location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
+function refresh(){location.hash==='#scurve'?renderSCurve():location.hash==='#update'?renderUpdate():location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
 window.addEventListener('hashchange',route);
 
 // Bản đồ vị trí dự án (toạ độ mặc định chỉ là gần đúng)
@@ -917,6 +934,48 @@ function exportXlsx(){const wb=XLSX.utils.book_new();
  P.filter(p=>!cur||p.id===cur).forEach(p=>{const rows=[];D[p.id].forEach(i=>rs(i).forEach(g=>rows.push({'Hạng mục':i.name,'Giám sát phụ trách':svn(i.sup),'Bước thực hiện':g.name,'Đầu mối':svn(g.lead),'Bắt đầu dự kiến':fd(g.startDate),'Deadline':fd(g.due),'Ngày hoàn thành thực tế':fd(g.completedAt),'Đơn vị':g.unit,'Kế hoạch':g.plan,'Lũy kế':g.done,'% bước':sp(g),'Trạng thái':sst(g)[0],'% hạng mục':pct(i),'Ghi chú bước':g.note||'','Ghi chú hạng mục':i.note||''})));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),sheetName(wb,p.name))});
  XLSX.writeFile(wb,'tien-do-'+(cur||'tong-hop')+'-'+today()+'.xlsx')}
+
+// ===== Đường cong tiến độ (S-curve): kế hoạch theo thời gian và thực tế theo nhật ký =====
+let scChart1=null,scChart2=null,scLast=null;const scSel={pid:'',mode:'week'};
+const dt=x=>new Date(x+'T00:00:00'),r1=v=>Math.round(v*10)/10;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const splAt=(g,t)=>{if(!g.due)return 0;const a=sstart(g);if(t>=g.due)return 100;if(t<=a)return 0;return (dt(t)-dt(a))/(dt(g.due)-dt(a))*100};
+const planAt=(pid,t)=>{const L=D[pid]||[];return L.length?L.reduce((s,i)=>s+wavg(rs(i),g=>splAt(g,t)),0)/L.length:0};
+function scPoints(start,end,mode){const pts=[start];let d=start,n=0;
+ while(n++<400){const x=mode==='month'?ymd(new Date(dt(addDays(d,1)).getFullYear(),dt(addDays(d,1)).getMonth()+1,0)):addDays(d,(7-dt(d).getDay())%7||7);
+  if(x>=end){if(end>d)pts.push(end);break}pts.push(x);d=x}
+ const t=localToday();if(t>start&&!pts.includes(t))pts.push(t);return pts.sort()}
+function scCompute(){const sel=scSel.pid?P.filter(p=>p.id===scSel.pid):P.filter(p=>(D[p.id]||[]).length);
+ const st=sel.flatMap(p=>(D[p.id]||[]).flatMap(rs)),tod=localToday();
+ const logs=st.flatMap(g=>[...(g.log||[]).map(k=>k.d),day(g.completedAt)]).filter(Boolean);
+ const starts=st.map(sstart).filter(Boolean).concat(logs),dues=st.map(g=>g.due).filter(Boolean);
+ if(!sel.length||!starts.length||!dues.length)return null;
+ const start=starts.sort()[0];let end=dues.sort().pop();if(end<start)end=start;
+ const planS=t=>r1(sel.reduce((s,p)=>s+planAt(p.id,t),0)/sel.length),actS=t=>r1(sel.reduce((s,p)=>s+progressAt(p.id,t),0)/sel.length);
+ const pts=scPoints(start,end,scSel.mode);
+ const rows=pts.map((t,i)=>({t,p:planS(t),a:t<=tod?actS(t):null}));
+ rows.forEach((r,i)=>{r.ip=i?r1(r.p-rows[i-1].p):0;r.ia=i&&r.a!=null?r1(r.a-rows[i-1].a):null});
+ const nowP=planS(tod),nowA=actS(tod),a28=actS(addDays(tod,-28)),rate=(nowA-a28)/28;
+ let fc='Chưa đủ dữ liệu';
+ if(nowA>=100)fc='Đã hoàn thành';
+ else if(rate>0.005){const fe=addDays(tod,Math.ceil((100-nowA)/rate)),dd=Math.round((dt(fe)-dt(end))/864e5);fc=fd(fe)+(dd>0?' (trễ '+dd+' ngày so với hạn)':' (kịp hạn)')}
+ return {rows,start,end,tod,nowP,nowA,fc,todayIdx:rows.findIndex(r=>r.t===tod)}}
+const scToday={id:'scToday',afterDatasetsDraw(c,_a,o){if(!(o&&o.i>=0))return;const x=c.scales.x.getPixelForValue(o.i),y=c.scales.y,k=c.ctx;k.save();k.strokeStyle='#64748b';k.setLineDash([3,3]);k.beginPath();k.moveTo(x,y.top);k.lineTo(x,y.bottom);k.stroke();k.fillStyle='#64748b';k.font='12px sans-serif';k.textAlign='center';k.fillText('Hôm nay',x,y.top-5);k.restore()}};
+function renderSCurve(){
+ $('scP').innerHTML='<option value="">Tất cả dự án</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('scP').value=scSel.pid;$('scM').value=scSel.mode;
+ [scChart1,scChart2].forEach(c=>c&&c.destroy());scChart1=scChart2=null;
+ const R=scCompute();scLast=R&&R.rows;
+ if(!R){$('scStats').innerHTML='';$('scRows').innerHTML='<tr><td colspan="6" class="mute">Chưa có hạng mục có hạn hoàn thành để dựng đường cong.</td></tr>';$('scNote').textContent='';return}
+ const diff=r1(R.nowA-R.nowP);
+ $('scNote').textContent='Từ '+fd(R.start)+' đến '+fd(R.end)+'. Kế hoạch chia đều theo thời gian từ ngày bắt đầu đến hạn của từng bước; thực tế tính theo nhật ký khối lượng, có trọng số các bước.';
+ $('scStats').innerHTML=`<div class="stat"><div class="n">${R.nowP}%</div><div class="l">Kế hoạch đến hôm nay</div></div><div class="stat"><div class="n">${R.nowA}%</div><div class="l">Thực tế đến hôm nay</div></div><div class="stat"><div class="n" style="color:${diff<0?'var(--bad)':'var(--ok)'}">${diff>0?'+':''}${diff}</div><div class="l">Chênh lệch (điểm %) ${diff<0?'• chậm':'• đúng hoặc vượt'}</div></div><div class="stat"><div class="n" style="font-size:${R.fc.length>14?'15px':'24px'}">${esc(R.fc)}</div><div class="l">Dự báo hoàn thành (theo 28 ngày gần nhất)</div></div>`;
+ $('scRows').innerHTML=R.rows.map((r,i)=>{const d=r.a==null?null:r1(r.a-r.p);return `<tr${i===R.todayIdx?' style="background:var(--soft);font-weight:700"':''}><td>${fd(r.t)}${i===R.todayIdx?' • Hôm nay':i===0?' • Bắt đầu':r.t===R.end?' • Hạn':''}</td><td>${r.p}%</td><td>${r.a==null?'—':r.a+'%'}</td><td style="color:${d==null?'inherit':d<0?'var(--bad)':'var(--ok)'}">${d==null?'—':(d>0?'+':'')+d}</td><td>${i?'+'+r.ip:'—'}</td><td>${r.ia==null?'—':'+'+r.ia}</td></tr>`}).join('');
+ if(!window.Chart)return;
+ const lab=R.rows.map(r=>r.t.slice(8)+'/'+r.t.slice(5,7)),gold='#E0A526',red='#9E1422';
+ scChart1=new Chart($('scC1'),{type:'line',data:{labels:lab,datasets:[{label:'Kế hoạch',data:R.rows.map(r=>r.p),borderColor:gold,backgroundColor:gold,borderDash:[7,4],borderWidth:2.5,tension:.15,pointRadius:2},{label:'Thực tế',data:R.rows.map(r=>r.a),borderColor:red,backgroundColor:red,borderWidth:3,tension:.15,pointRadius:3,spanGaps:false}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},interaction:{mode:'index',intersect:false},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}},x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}}},plugins:{scToday:{i:R.todayIdx},tooltip:{callbacks:{title:i=>fd(R.rows[i[0].dataIndex].t),label:c=>c.dataset.label+': '+c.parsed.y+'%'}}}},plugins:[scToday]});
+ scChart2=new Chart($('scC2'),{type:'bar',data:{labels:lab.slice(1),datasets:[{label:'Kế hoạch trong kỳ',data:R.rows.slice(1).map(r=>r.ip),backgroundColor:gold},{label:'Thực tế trong kỳ',data:R.rows.slice(1).map(r=>r.ia),backgroundColor:red}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>v+' đ'}},x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}}},plugins:{tooltip:{callbacks:{title:i=>'Đến '+fd(R.rows[i[0].dataIndex+1].t),label:c=>c.dataset.label+': +'+c.parsed.y+' điểm %'}}}}});
+}
+function exportSC(){if(!scLast||!window.XLSX)return;const ws=XLSX.utils.json_to_sheet(scLast.map(r=>({'Mốc':fd(r.t),'KH lũy kế (%)':r.p,'TT lũy kế (%)':r.a==null?'':r.a,'Chênh lệch (điểm)':r.a==null?'':r1(r.a-r.p),'KH trong kỳ (điểm)':r.ip,'TT trong kỳ (điểm)':r.ia==null?'':r.ia}))),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Duong cong tien do');XLSX.writeFile(wb,'duong-cong-tien-do-'+(scSel.pid||'tong-hop')+'-'+today()+'.xlsx')}
 
 load();initDb();
 enter('manager');
