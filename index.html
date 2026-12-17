@@ -213,7 +213,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .rpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .rpcard{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}.rpcard:hover{border-color:var(--red)}.rpcard .bar{margin-top:8px}
 .rpfilters{display:flex;flex-wrap:wrap;gap:8px}.rpfilters>*{flex:1 1 170px;width:auto;font-size:14px;padding:8px 10px}
-.rpgroup td{background:var(--soft);font-weight:700;cursor:pointer}.rptree td{font-size:12px;color:var(--mute);border-top-style:dashed}
+.rpgroup td{background:var(--soft);font-weight:700;cursor:pointer}
 .rpalert{background:#fff7e6;border-left:4px solid #d97706;border-radius:8px;padding:12px 14px;color:#78350f;line-height:1.6}
 @media(max-width:900px){.rpgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -328,12 +328,9 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div id="rp-prog" class="card">
    <div class="rpfilters"><input id="rpQ" placeholder="Tìm hạng mục, bước, người phụ trách..." oninput="rpProgress()"><select id="rpItem" onchange="rpProgress()"></select><select id="rpStatus" onchange="rpProgress()"></select><select id="rpOwner" onchange="rpProgress()"></select></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin:8px 0"><button class="btn sm ghost" onclick="rpAll(true)">Mở tất cả</button><button class="btn sm ghost" onclick="rpAll(false)">Thu gọn</button></div>
-   <div class="tw"><table style="min-width:880px"><thead><tr><th>Bước / loại cây</th><th>ĐVT</th><th>Kế hoạch</th><th>Đã thực hiện</th><th>Còn lại</th><th>Tiến độ</th><th>Trạng thái</th><th>Phụ trách</th><th>Thao tác</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+   <div class="tw"><table style="min-width:880px"><thead><tr><th>Công việc</th><th>ĐVT</th><th>Kế hoạch</th><th>Đã thực hiện</th><th>Còn lại</th><th>Tiến độ</th><th>Trạng thái</th><th>Phụ trách</th><th>Thao tác</th></tr></thead><tbody id="rpRows"></tbody></table></div>
   </div>
-  <div id="rp-boq" class="card">
-   <div class="rpfilters"><input id="rpBQ" placeholder="Tìm tên cây, tên khoa học, hạng mục..." oninput="rpBoq()"><select id="rpBItem" onchange="rpBoq()"></select></div>
-   <div class="tw" style="margin-top:10px"><table><thead><tr><th>Hạng mục</th><th>Nhóm</th><th>Tên cây / công việc</th><th>Tên khoa học</th><th>ĐVT</th><th>Khối lượng KH</th><th>Đã thực hiện</th><th>Còn lại</th></tr></thead><tbody id="rpBRows"></tbody></table></div>
-  </div>
+  <div id="rp-qty" class="card"><div class="eyebrow">Khối lượng theo phân khu</div><div class="mute" style="margin:4px 0 10px">Mỗi ô: đã thực hiện / kế hoạch.</div><div class="tw"><table><thead id="rpQHead"></thead><tbody id="rpQRows"></tbody></table></div></div>
   <div id="rp-log" style="display:grid;gap:16px">
    <div class="card"><div class="eyebrow" style="margin-bottom:10px">Nhật ký khối lượng theo ngày</div><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Ngày</th><th>Hạng mục</th><th>Bước</th><th>Khối lượng</th><th>Người nhập</th></tr></thead><tbody id="rpLogQ"></tbody></table></div></div>
    <div class="card"><div class="eyebrow" style="margin-bottom:10px">Nhật ký thao tác</div><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Hạng mục</th><th>Chi tiết</th></tr></thead><tbody id="rpLogA"></tbody></table></div></div>
@@ -454,7 +451,17 @@ function ensureTrackingStages(){applyRoster();
 
  // Dừa DT975 - P3 đã bỏ khỏi thiết kế: gỡ cả trong dữ liệu đã lưu (chỉ khi chưa có khối lượng thực hiện)
  (D.dt975||[]).filter(i=>i.name==='DT975 - P3').forEach(i=>(i.stages||[]).filter(g=>g.name==='Thi công cây lớn').forEach(g=>{g.trees=(g.trees||[]).filter(r=>r.name!=='Dừa'||+r.done>0)}));
-P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(hasTrees(g))syncTrees(g)})))}
+P.forEach(p=>(D[p.id]||[]).forEach(i=>(i.stages||[]).forEach(g=>{if(hasTrees(g))syncTrees(g)})));applyReportFix()}
+// Số đã đối chiếu theo Report.html. Chỉ sửa khi số đang lưu vẫn đúng bằng số cũ, không ghi đè số đã cập nhật sau đó
+const RP_FIX=[['dt975','DT975 - P1','Làm mặt bằng',0,1000],['dt975','DT975 - P1','Thi công cây bụi thảm',390.972,502.08],['dt975','DT975 - P2','Thi công cây bụi thảm',444.444,666.67],['dt975','DT975 - P3','Thi công cây lớn',0,278,'Me tây']];
+function applyReportFix(){const near=(a,b)=>Math.abs((+a||0)-b)<0.001,r3f=v=>Math.round(v*1000)/1000;
+ const find=(pid,item,step)=>(((D[pid]||[]).find(i=>i.name===item)||{}).stages||[]).find(g=>g.name===step);
+ RP_FIX.forEach(([pid,item,step,old,val,tree])=>{const g=find(pid,item,step);if(!g||g.rpfix)return;
+  const r=tree?(g.trees||[]).find(x=>x.name===tree):g;if(!r||!near(r.done,old)||val>+r.plan+0.001)return;
+  const q=r3f(val-old),k={id:uid(),d:'2026-12-16',q,by:'Đối chiếu Report',adj:1,src:'xlsx'};r.done=val;g.log=g.log||[];g.log.push(k);g.rpfix=1;
+  if(tree){g.tlog=g.tlog||[];g.tlog.push({...k,id:uid(),tid:r.id,name:r.name,unit:r.unit,lid:k.id});syncTrees(g)}else syncSt(g)});
+ const apec='Chủ đầu tư Công ty CP Phát triển đô thị Phú Quốc';
+ ['Làm mặt bằng','Thi công cây lớn'].forEach(step=>{const g=find('apec',apec,step);if(g&&!g.rpfix&&g.due==='2027-04-30'){g.due='2027-06-30';g.rpfix=1}})}
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);setProjects(o.P);D=o.D;SV=o.SV;PS=o.PS;AUDIT=Array.isArray(o.AUDIT)?o.AUDIT:[]}else D=SEED2()}catch(e){D=SEED2();AUDIT=[]}
  ensureTrackingStages();P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]})}
 const last={};let db=null,dbReady=false,dbRef=null;
@@ -1025,8 +1032,7 @@ function renderSCurve(){
 function exportSC(){if(!scLast||!window.XLSX)return;const ws=XLSX.utils.json_to_sheet(scLast.map(r=>({'Mốc':fd(r.t),'KH lũy kế (%)':r.p,'TT lũy kế (%)':r.a==null?'':r.a,'Chênh lệch (điểm)':r.a==null?'':r1(r.a-r.p),'KH trong kỳ (điểm)':r.ip,'TT trong kỳ (điểm)':r.ia==null?'':r.ia}))),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Duong cong tien do');XLSX.writeFile(wb,'duong-cong-tien-do-'+(scSel.pid||'tong-hop')+'-'+today()+'.xlsx')}
 
 // ===== Mục Báo cáo tiến độ (chuyển từ Report.html, dùng chung dữ liệu D) =====
-const RP_SCI={"Chà là":"Phoenix dactylifera","Cau bụi":"Dypsis lutescens","Kè bạc":"Bismarckia nobilis","Tường vy":"Lagerstroemia indica","Bỏng nẻ":"Russelia equisetiformis","Hoa giấy thảm":"Bougainvillea spectabilis","Cỏ nhung nhật":"Zoysia japonica","Me tây (Còng)":"Samanea saman","Sứ trắng":"Plumeria alba","Đủng đỉnh (Bổ sung)":"Caryota mitis","Cỏ lá gừng / nhung":"Axonopus compressus","Me tây":"Samanea saman","Hoa giấy & bụi thảm":"Bougainvillea spp.","Cây lớn các loại":"Mixed landscape trees","Cây bụi thảm":"Mixed shrubs"};
-const RP_TABS=[['over','Tổng quan'],['prog','Theo dõi tiến độ'],['boq','Khối lượng chi tiết (BOQ)'],['log','Nhật ký']];
+const RP_TABS=[['over','Tổng quan'],['prog','Theo dõi tiến độ'],['qty','Khối lượng'],['log','Nhật ký']];
 let rpTab='over',rpCharts=[];const rpShut=new Set();
 const rpList=()=>P.flatMap(p=>(D[p.id]||[]).map(i=>({p,i,key:p.id+'|'+i.id})));
 // Bỏ các bước chưa nhập khối lượng (kế hoạch mặc định = 1)
@@ -1044,7 +1050,7 @@ function renderReport(){
  $('rpDate').textContent='Số liệu đến ngày '+fd(today());
  $('rpTabs').innerHTML=RP_TABS.map(([k,n])=>`<button class="btn sm${k===rpTab?'':' ghost'}" onclick="rpSetTab('${k}')" aria-pressed="${k===rpTab}">${n}</button>`).join('');
  RP_TABS.forEach(([k])=>$('rp-'+k).classList.toggle('hide',k!==rpTab));
- rpAlert();({over:rpOver,prog:rpProgress,boq:rpBoq,log:rpLog})[rpTab]()}
+ rpAlert();({over:rpOver,prog:rpProgress,qty:rpQty,log:rpLog})[rpTab]()}
 function rpAlert(){const limit=addDays(today(),30);
  const hot=rpList().map(x=>{const a=rpSteps(x.i).filter(g=>sp(g)<100&&g.due&&g.due<=limit);return {...x,n:a.length,due:a.map(g=>g.due).sort()[0]}}).filter(x=>x.n).sort((a,b)=>a.due.localeCompare(b.due));
  $('rpAlert').innerHTML=hot.length?`<div class="rpalert"><b>⚠ Cảnh báo deadline (trong 30 ngày hoặc đã quá hạn)</b>${hot.map(x=>{const d=Math.round((dt(x.due)-dt(today()))/864e5);return `<div><b>${esc(x.i.name)}</b>: hạn ${fd(x.due)} (${d<0?'quá hạn '+(-d)+' ngày':'còn '+d+' ngày'}), còn ${x.n} bước chưa hoàn thành. <button class="btn sm ghost" onclick="rpOpen('${esc(x.key)}')">Xem</button></div>`}).join('')}</div>`:''}
@@ -1063,14 +1069,13 @@ function rpProgress(){
  rpOpts('rpOwner','Tất cả phụ trách',[...new Set(items.flatMap(x=>rpSteps(x.i).map(g=>rpOwn(x.i,g))))].sort().map(s=>[s,s]));
  const q=$('rpQ').value.trim().toLowerCase(),fi=$('rpItem').value,fs=$('rpStatus').value,fo=$('rpOwner').value;
  $('rpRows').innerHTML=items.filter(x=>!fi||x.key===fi).map(({p,i,key})=>{
-  const a=rpSteps(i).filter(g=>(!fs||sst(g)[0]===fs)&&(!fo||rpOwn(i,g)===fo)&&(!q||[i.name,p.name,g.name,rpOwn(i,g),...(g.trees||[]).map(r=>r.name)].join(' ').toLowerCase().includes(q)));
+  const a=rpSteps(i).filter(g=>(!fs||sst(g)[0]===fs)&&(!fo||rpOwn(i,g)===fo)&&(!q||[i.name,p.name,g.name,rpOwn(i,g)].join(' ').toLowerCase().includes(q)));
   if(!a.length)return '';const shut=rpShut.has(key);
-  return `<tr class="rpgroup" onclick="rpToggle('${esc(key)}')"><td colspan="9">${shut?'▸':'▾'} ${esc(i.name)} <span class="mute">• ${esc(p.name)} • ${a.length} bước • TB ${wavg(rpSteps(i),sp)}%</span></td></tr>`+(shut?'':a.map(g=>`<tr><td><b>${esc(g.name)}</b><div class="mute">Hạn: ${fd(g.due)}</div></td><td>${esc(g.unit)}</td><td>${rpNum(g.plan)}</td><td><b>${rpNum(g.done)}</b></td><td>${rpNum(Math.max(0,g.plan-g.done))}</td><td>${sp(g)}%${rpBarHtml(sp(g))}</td><td><span class="tag ${sst(g)[1]}">${sst(g)[0]}</span></td><td>${esc(rpOwn(i,g))}</td><td><button class="btn sm ghost" onclick="rpGo('${esc(p.id)}','${esc(i.id)}')">${can()?'Cập nhật':'Xem'}</button></td></tr>`+(g.trees||[]).map(r=>`<tr class="rptree"><td style="padding-left:28px">↳ ${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${rpNum(r.plan)}</td><td>${rpNum(r.done)}</td><td>${rpNum(Math.max(0,r.plan-r.done))}</td><td colspan="4"></td></tr>`).join('')).join(''))}).join('')||'<tr><td colspan="9" class="mute">Không có bước nào phù hợp bộ lọc.</td></tr>'}
-function rpBoq(){
- const items=rpList();rpOpts('rpBItem','Tất cả hạng mục',items.map(x=>[x.key,x.i.name]));
- const q=$('rpBQ').value.trim().toLowerCase(),fi=$('rpBItem').value;
- $('rpBRows').innerHTML=items.filter(x=>!fi||x.key===fi).flatMap(({i})=>rpSteps(i).flatMap(g=>((g.trees||[]).length?g.trees:[{name:'Tổng '+g.name.replace('Thi công ','').toLowerCase(),unit:g.unit,plan:g.plan,done:g.done}]).map(r=>({i,g,r,s:RP_SCI[r.name]||'—'})))).filter(x=>!q||[x.i.name,x.g.name,x.r.name,x.s].join(' ').toLowerCase().includes(q))
-  .map(({i,g,r,s})=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(g.name.replace('Thi công ',''))}</td><td>${esc(r.name)}</td><td><i>${esc(s)}</i></td><td>${esc(r.unit)}</td><td>${rpNum(r.plan)}</td><td>${rpNum(r.done)}</td><td>${rpNum(Math.max(0,r.plan-r.done))}</td></tr>`).join('')||'<tr><td colspan="8" class="mute">Không tìm thấy dữ liệu.</td></tr>'}
+  return `<tr class="rpgroup" onclick="rpToggle('${esc(key)}')"><td colspan="9">${shut?'▸':'▾'} ${esc(i.name)} <span class="mute">• ${esc(p.name)} • ${a.length} bước • TB ${wavg(rpSteps(i),sp)}%</span></td></tr>`+(shut?'':a.map(g=>`<tr><td><b>${esc(g.name)}</b><div class="mute">Hạn: ${fd(g.due)}</div></td><td>${esc(g.unit)}</td><td>${rpNum(g.plan)}</td><td><b>${rpNum(g.done)}</b></td><td>${rpNum(Math.max(0,g.plan-g.done))}</td><td>${sp(g)}%${rpBarHtml(sp(g))}</td><td><span class="tag ${sst(g)[1]}">${sst(g)[0]}</span></td><td>${esc(rpOwn(i,g))}</td><td><button class="btn sm ghost" onclick="rpGo('${esc(p.id)}','${esc(i.id)}')">${can()?'Cập nhật':'Xem'}</button></td></tr>`).join(''))}).join('')||'<tr><td colspan="9" class="mute">Không có bước nào phù hợp bộ lọc.</td></tr>'}
+function rpQty(){
+ const items=rpList(),cell=w=>w.plan?`<b>${rpNum(w.done)}</b> / ${rpNum(w.plan)}<div class="mute">còn ${rpNum(w.plan-w.done)} • ${w.pct}%</div>`:'—';
+ $('rpQHead').innerHTML='<tr><th>Phân khu</th>'+WORKS.map(([,label,unit])=>`<th>${label} (${unit})</th>`).join('')+'</tr>';
+ $('rpQRows').innerHTML=items.map(({i})=>`<tr><td><b>${esc(i.name)}</b></td>${workOf([i]).map(w=>`<td>${cell(w)}</td>`).join('')}</tr>`).join('')+`<tr class="rpgroup"><td>Tổng cộng</td>${workOf(items.map(x=>x.i)).map(w=>`<td>${cell(w)}</td>`).join('')}</tr>`}
 function rpLog(){
  const q=rpList().flatMap(({i})=>(i.stages||[]).flatMap(g=>(g.log||[]).map(k=>({i,g,k})))).sort((a,b)=>b.k.d.localeCompare(a.k.d));
  $('rpLogQ').innerHTML=q.slice(0,300).map(({i,g,k})=>`<tr><td>${fd(k.d)}</td><td>${esc(i.name)}</td><td>${esc(g.name)}</td><td>${k.q>0?'+':''}${rpNum(k.q)} ${esc(g.unit)}</td><td>${esc(k.by||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Chưa có khối lượng nhập theo ngày.</td></tr>';
