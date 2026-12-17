@@ -207,6 +207,15 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 .items#items .it.ic .mute{font-size:13px;margin-top:8px}
 @media(max-width:1100px){.items#items .ring,#ptrio .triobox{width:96px;height:96px}.items#items .ring b,#ptrio .triobox>b{font-size:17px}}
 @media(max-width:700px){.items#items .trio,#ptrio .trio{grid-template-columns:repeat(2,minmax(0,1fr))}.items#items .it.ic{padding:12px}}
+/* Mục Báo cáo tiến độ */
+#rpt{grid-template-columns:minmax(0,1fr);max-width:1400px}#rpt>*,#rp-over>*,#rp-log>*,.rpgrid>*{min-width:0}#rp-over,#rp-log{grid-template-columns:minmax(0,1fr)}
+.rpgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.rpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rpcard{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}.rpcard:hover{border-color:var(--red)}.rpcard .bar{margin-top:8px}
+.rpfilters{display:flex;flex-wrap:wrap;gap:8px}.rpfilters>*{flex:1 1 170px;width:auto;font-size:14px;padding:8px 10px}
+.rpgroup td{background:var(--soft);font-weight:700;cursor:pointer}.rptree td{font-size:12px;color:var(--mute);border-top-style:dashed}
+.rpalert{background:#fff7e6;border-left:4px solid #d97706;border-radius:8px;padding:12px 14px;color:#78350f;line-height:1.6}
+@media(max-width:900px){.rpgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 
@@ -214,7 +223,7 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
 </head>
 <body>
 
-<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><button class="sidebtn" id="navSC" onclick="toggleSide(false);location.hash='scurve'"><span class="sico">📈</span><span class="stxt">Đường cong tiến độ</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbUpdate" onclick="openUpdate()"><span class="sico">✎</span><span class="stxt">Cập nhật tiến độ</span></button><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhật ký thi công</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
+<aside id="sideNav"><div class="sidebrand"><small style="font-size:16px;font-weight:800;margin:0">Quản lý tiến độ</small></div><button class="sidemenu" onclick="toggleSide(!$('sideNav').classList.contains('open'))" aria-label="Mở cây thư mục">☰</button><div class="sidecap">Tổng quan</div><button class="sidebtn active" id="navHome" onclick="toggleSide(false);go('')"><span class="sico">▦</span><span class="stxt">Bảng điều khiển</span></button><button class="sidebtn" id="navRpt" onclick="toggleSide(false);location.hash='report'"><span class="sico">📋</span><span class="stxt">Báo cáo tiến độ</span></button><button class="sidebtn" id="navSC" onclick="toggleSide(false);location.hash='scurve'"><span class="sico">📈</span><span class="stxt">Đường cong tiến độ</span></button><div class="sidecap">Dự án thi công</div><div id="navProj"></div><button class="sidebtn hide" id="sbAddP" onclick="openProj()"><span class="sico">＋</span><span class="stxt">Thêm dự án</span></button><div class="sidecap">Hệ thống</div><button class="sidebtn" id="sbUpdate" onclick="openUpdate()"><span class="sico">✎</span><span class="stxt">Cập nhật tiến độ</span></button><button class="sidebtn" id="sbQuick" onclick="toggleSide(false);location.hash='quick'"><span class="sico">✍️</span><span class="stxt">Nhật ký thi công</span></button><button class="sidebtn" onclick="openSV()"><span class="sico">👷</span><span class="stxt">Danh sách giám sát</span></button><div style="margin-top:auto;padding:10px;font-size:12px;color:#a8d0d7">Theo dõi tiến độ thi công<br>Phú Quốc</div></aside>
 <header id="hdr">
  <div class="top">
   <button onclick="go('')" style="background:none;border:0;color:#fff;text-align:left;padding:0"><div><span class="t2">BÁO CÁO ĐIỀU HÀNH DỰ ÁN</span></div><div class="sub" id="hsub"></div></button>
@@ -299,6 +308,36 @@ main#app>*,#home>*,#proj>*,#item>*{min-width:0}
   <div class="card"><div class="eyebrow">% hoàn thành lũy kế</div><div class="mute" style="margin:4px 0 8px">Đường đứt nét vàng là kế hoạch theo thời gian, đường đỏ là thực tế theo nhật ký khối lượng.</div><div class="chartwrap" style="height:340px"><canvas id="scC1" role="img" aria-label="Đường cong tiến độ lũy kế: kế hoạch so với thực tế"></canvas></div></div>
   <div class="card"><div class="eyebrow">Tiến độ đạt được trong từng kỳ</div><div class="mute" style="margin:4px 0 8px">Số điểm % tăng thêm trong mỗi tuần hoặc tháng, so sánh kế hoạch và thực tế.</div><div class="chartwrap" style="height:250px"><canvas id="scC2" role="img" aria-label="Tiến độ tăng thêm theo kỳ: kế hoạch so với thực tế"></canvas></div></div>
   <div class="card"><div class="eyebrow" style="margin-bottom:10px">Bảng số liệu theo kỳ</div><div class="tw"><table><thead><tr><th>Mốc</th><th>KH lũy kế</th><th>TT lũy kế</th><th>Chênh lệch</th><th>KH trong kỳ</th><th>TT trong kỳ</th></tr></thead><tbody id="scRows"></tbody></table></div></div>
+ </section>
+ <section id="rpt" class="hide" style="display:grid;gap:16px">
+  <div class="card">
+   <button class="btn sm ghost" onclick="go('')" style="margin-bottom:10px">← Về bảng điều khiển</button>
+   <div class="row"><div><span class="eyebrow">BÁO CÁO TIẾN ĐỘ THI CÔNG</span><h2>Theo dõi tiến độ &amp; khối lượng</h2><div class="mute" id="rpDate"></div></div>
+    <button class="btn sm ok" onclick="rpCSV()">⬇ Xuất CSV</button></div>
+   <div class="row" id="rpTabs" style="justify-content:flex-start;gap:8px;margin-top:12px"></div>
+  </div>
+  <div id="rpAlert"></div>
+  <div id="rp-over" style="display:grid;gap:16px">
+   <div class="stats" id="rpKpi"></div>
+   <div class="rpgrid">
+    <div class="card"><div class="eyebrow">So sánh tiến độ từng hạng mục (%)</div><div class="chartwrap"><canvas id="rpBar" role="img" aria-label="Tiến độ từng hạng mục"></canvas></div></div>
+    <div class="card"><div class="eyebrow">Phân bổ trạng thái các bước</div><div class="chartwrap"><canvas id="rpPie" role="img" aria-label="Số bước theo trạng thái"></canvas></div></div>
+   </div>
+   <div class="card"><div class="eyebrow" style="margin-bottom:10px">Tóm tắt theo phân khu — bấm để xem chi tiết</div><div class="rpcards" id="rpCards"></div></div>
+  </div>
+  <div id="rp-prog" class="card">
+   <div class="rpfilters"><input id="rpQ" placeholder="Tìm hạng mục, bước, người phụ trách..." oninput="rpProgress()"><select id="rpItem" onchange="rpProgress()"></select><select id="rpStatus" onchange="rpProgress()"></select><select id="rpOwner" onchange="rpProgress()"></select></div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin:8px 0"><button class="btn sm ghost" onclick="rpAll(true)">Mở tất cả</button><button class="btn sm ghost" onclick="rpAll(false)">Thu gọn</button></div>
+   <div class="tw"><table style="min-width:880px"><thead><tr><th>Bước / loại cây</th><th>ĐVT</th><th>Kế hoạch</th><th>Đã thực hiện</th><th>Còn lại</th><th>Tiến độ</th><th>Trạng thái</th><th>Phụ trách</th><th>Thao tác</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+  </div>
+  <div id="rp-boq" class="card">
+   <div class="rpfilters"><input id="rpBQ" placeholder="Tìm tên cây, tên khoa học, hạng mục..." oninput="rpBoq()"><select id="rpBItem" onchange="rpBoq()"></select></div>
+   <div class="tw" style="margin-top:10px"><table><thead><tr><th>Hạng mục</th><th>Nhóm</th><th>Tên cây / công việc</th><th>Tên khoa học</th><th>ĐVT</th><th>Khối lượng KH</th><th>Đã thực hiện</th><th>Còn lại</th></tr></thead><tbody id="rpBRows"></tbody></table></div>
+  </div>
+  <div id="rp-log" style="display:grid;gap:16px">
+   <div class="card"><div class="eyebrow" style="margin-bottom:10px">Nhật ký khối lượng theo ngày</div><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Ngày</th><th>Hạng mục</th><th>Bước</th><th>Khối lượng</th><th>Người nhập</th></tr></thead><tbody id="rpLogQ"></tbody></table></div></div>
+   <div class="card"><div class="eyebrow" style="margin-bottom:10px">Nhật ký thao tác</div><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Hạng mục</th><th>Chi tiết</th></tr></thead><tbody id="rpLogA"></tbody></table></div></div>
+  </div>
  </section>
 </main>
 
@@ -432,7 +471,7 @@ function applySnap(value){if(!value)return;let ch=false;
  P.forEach(p=>{D[p.id]=D[p.id]||[];PS[p.id]=PS[p.id]||[]});
  ensureTrackingStages();navRender();
  if(ch){save()}
- if(ch&&role){curItem&&!(D[cur]||[]).some(x=>x.id===curItem)?route():cur?refresh():route()}}
+ if(ch&&role){curItem&&!(D[cur]||[]).some(x=>x.id===curItem)?route():cur||location.hash==='#report'?refresh():route()}}
 async function initDb(){
  try{
   if(!window.firebase){throw new Error('Không tải được Firebase SDK')}
@@ -494,10 +533,10 @@ $('fProj').addEventListener('submit',saveProj);
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha256($('adminPass').value)}catch(x){$('adminErr').textContent='Trình duyệt không hỗ trợ kiểm tra mật khẩu (cần https hoặc localhost).';return}
  if(h===ADMIN_HASH){$('dlgLogin').close();enter('admin');if(upWant){upWant=false;openUpdate()}}else $('adminErr').textContent='Sai mật khẩu Admin.'});
 function go(id){cur=id;location.hash=id;route()}
-function route(){if(!role)return;const sc0=location.hash==='#scurve',up0=location.hash==='#update',qk0=location.hash==='#quick'||up0;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
- $('home').classList.toggle('hide',!!cur||qk0||sc0);$('scurve').classList.toggle('hide',!sc0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():sc0?renderSCurve():up0?renderUpdate():qk0?renderQuick():home();$('sbUpdate').classList.toggle('active',up0);$('navSC').classList.toggle('active',sc0);if(up0||sc0)$('navHome').classList.remove('active')}
+function route(){if(!role)return;const rp0=location.hash==='#report',sc0=location.hash==='#scurve',up0=location.hash==='#update',qk0=location.hash==='#quick'||up0;const [h,k]=location.hash.slice(1).split('-');cur=P.some(p=>p.id===h)?h:'';navRender();curItem=cur&&D[cur].some(x=>x.id===k)?k:'';navRender();
+ $('home').classList.toggle('hide',!!cur||qk0||sc0||rp0);$('rpt').classList.toggle('hide',!rp0);$('navRpt').classList.toggle('active',rp0);$('scurve').classList.toggle('hide',!sc0);$('quick').classList.toggle('hide',!qk0);$('proj').classList.toggle('hide',!cur||!!curItem);$('item').classList.toggle('hide',!curItem);window.scrollTo(0,0);curItem?renderItem():cur?render():rp0?renderReport():sc0?renderSCurve():up0?renderUpdate():qk0?renderQuick():home();$('sbUpdate').classList.toggle('active',up0);$('navSC').classList.toggle('active',sc0);if(up0||sc0||rp0)$('navHome').classList.remove('active')}
 function openItem(id){location.hash=cur+'-'+id;route()}
-function refresh(){location.hash==='#scurve'?renderSCurve():location.hash==='#update'?renderUpdate():location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
+function refresh(){location.hash==='#report'?renderReport():location.hash==='#scurve'?renderSCurve():location.hash==='#update'?renderUpdate():location.hash==='#quick'?renderQuick():curItem?renderItem():render()}
 window.addEventListener('hashchange',route);
 
 // Bản đồ vị trí dự án (toạ độ mặc định chỉ là gần đúng)
@@ -984,6 +1023,63 @@ function renderSCurve(){
  scChart2=new Chart($('scC2'),{type:'bar',data:{labels:lab.slice(1),datasets:[{label:'Kế hoạch trong kỳ',data:R.rows.slice(1).map(r=>r.ip),backgroundColor:gold},{label:'Thực tế trong kỳ',data:R.rows.slice(1).map(r=>r.ia),backgroundColor:red}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>v+' đ'}},x:{ticks:{maxRotation:60,autoSkip:true,maxTicksLimit:16}}},plugins:{tooltip:{callbacks:{title:i=>'Đến '+fd(R.rows[i[0].dataIndex+1].t),label:c=>c.dataset.label+': +'+c.parsed.y+' điểm %'}}}}});
 }
 function exportSC(){if(!scLast||!window.XLSX)return;const ws=XLSX.utils.json_to_sheet(scLast.map(r=>({'Mốc':fd(r.t),'KH lũy kế (%)':r.p,'TT lũy kế (%)':r.a==null?'':r.a,'Chênh lệch (điểm)':r.a==null?'':r1(r.a-r.p),'KH trong kỳ (điểm)':r.ip,'TT trong kỳ (điểm)':r.ia==null?'':r.ia}))),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Duong cong tien do');XLSX.writeFile(wb,'duong-cong-tien-do-'+(scSel.pid||'tong-hop')+'-'+today()+'.xlsx')}
+
+// ===== Mục Báo cáo tiến độ (chuyển từ Report.html, dùng chung dữ liệu D) =====
+const RP_SCI={"Chà là":"Phoenix dactylifera","Cau bụi":"Dypsis lutescens","Kè bạc":"Bismarckia nobilis","Tường vy":"Lagerstroemia indica","Bỏng nẻ":"Russelia equisetiformis","Hoa giấy thảm":"Bougainvillea spectabilis","Cỏ nhung nhật":"Zoysia japonica","Me tây (Còng)":"Samanea saman","Sứ trắng":"Plumeria alba","Đủng đỉnh (Bổ sung)":"Caryota mitis","Cỏ lá gừng / nhung":"Axonopus compressus","Me tây":"Samanea saman","Hoa giấy & bụi thảm":"Bougainvillea spp.","Cây lớn các loại":"Mixed landscape trees","Cây bụi thảm":"Mixed shrubs"};
+const RP_TABS=[['over','Tổng quan'],['prog','Theo dõi tiến độ'],['boq','Khối lượng chi tiết (BOQ)'],['log','Nhật ký']];
+let rpTab='over',rpCharts=[];const rpShut=new Set();
+const rpList=()=>P.flatMap(p=>(D[p.id]||[]).map(i=>({p,i,key:p.id+'|'+i.id})));
+// Bỏ các bước chưa nhập khối lượng (kế hoạch mặc định = 1)
+const rpSteps=i=>rs(i).filter(g=>wq(g)>0);
+const rpOwn=(i,g)=>svn(g.lead)||svn(i.sup)||'Chưa gán';
+const rpNum=n=>(+n||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
+const rpBarHtml=v=>`<div class="bar${v>=100?' done':''}"><i style="width:${v}%"></i></div>`;
+function rpOpts(id,all,opts){const el=$(id),old=el.value;el.innerHTML=`<option value="">${all}</option>`+opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');el.value=opts.some(o=>o[0]===old)?old:''}
+function rpSetTab(t){rpTab=t;renderReport()}
+function rpOpen(key){rpList().forEach(x=>rpShut.delete(x.key));rpSetTab('prog');$('rpQ').value='';$('rpStatus').value='';$('rpOwner').value='';$('rpItem').value=key;rpProgress()}
+function rpToggle(key){rpShut.has(key)?rpShut.delete(key):rpShut.add(key);rpProgress()}
+function rpAll(open){rpShut.clear();if(!open)rpList().forEach(x=>rpShut.add(x.key));rpProgress()}
+function rpGo(pid,iid){cur=pid;location.hash=pid+'-'+iid;route()}
+function renderReport(){
+ $('rpDate').textContent='Số liệu đến ngày '+fd(today());
+ $('rpTabs').innerHTML=RP_TABS.map(([k,n])=>`<button class="btn sm${k===rpTab?'':' ghost'}" onclick="rpSetTab('${k}')" aria-pressed="${k===rpTab}">${n}</button>`).join('');
+ RP_TABS.forEach(([k])=>$('rp-'+k).classList.toggle('hide',k!==rpTab));
+ rpAlert();({over:rpOver,prog:rpProgress,boq:rpBoq,log:rpLog})[rpTab]()}
+function rpAlert(){const limit=addDays(today(),30);
+ const hot=rpList().map(x=>{const a=rpSteps(x.i).filter(g=>sp(g)<100&&g.due&&g.due<=limit);return {...x,n:a.length,due:a.map(g=>g.due).sort()[0]}}).filter(x=>x.n).sort((a,b)=>a.due.localeCompare(b.due));
+ $('rpAlert').innerHTML=hot.length?`<div class="rpalert"><b>⚠ Cảnh báo deadline (trong 30 ngày hoặc đã quá hạn)</b>${hot.map(x=>{const d=Math.round((dt(x.due)-dt(today()))/864e5);return `<div><b>${esc(x.i.name)}</b>: hạn ${fd(x.due)} (${d<0?'quá hạn '+(-d)+' ngày':'còn '+d+' ngày'}), còn ${x.n} bước chưa hoàn thành. <button class="btn sm ghost" onclick="rpOpen('${esc(x.key)}')">Xem</button></div>`}).join('')}</div>`:''}
+function rpOver(){
+ const items=rpList(),all=items.flatMap(x=>rpSteps(x.i)),cnt=[0,0,0];
+ all.forEach(g=>cnt[sp(g)>=100?0:g.done>0?1:2]++);
+ $('rpKpi').innerHTML=[['Tiến độ chung',wavg(all,sp)+'%'],...P.map(p=>[p.name,wavg((D[p.id]||[]).flatMap(rpSteps),sp)+'%']),['Bước hoàn thành / đang làm / chưa làm',cnt.join(' / ')]].map(([l,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join('');
+ $('rpCards').innerHTML=items.map(({p,i,key})=>{const a=rpSteps(i),v=wavg(a,sp),due=a.map(g=>g.due).filter(Boolean).sort()[0];return `<button class="rpcard" onclick="rpOpen('${esc(key)}')"><div class="row"><b>${esc(i.name)}</b><b style="color:var(--red)">${v}%</b></div><div class="mute">${esc(p.name)}<br>${a.filter(g=>sp(g)>=100).length}/${a.length} bước hoàn thành • Hạn: ${fd(due)}</div>${rpBarHtml(v)}</button>`}).join('')||'<div class="mute">Chưa có hạng mục.</div>';
+ rpCharts.forEach(c=>c.destroy());rpCharts=[];if(!window.Chart)return;
+ rpCharts.push(new Chart($('rpBar'),{type:'bar',data:{labels:items.map(x=>x.i.name),datasets:[{label:'Tiến độ (%)',data:items.map(x=>wavg(rpSteps(x.i),sp)),backgroundColor:'#9E1422',borderRadius:6,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'%'}}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}}),
+  new Chart($('rpPie'),{type:'doughnut',data:{labels:['Hoàn thành','Đang làm','Chưa làm'],datasets:[{data:cnt,backgroundColor:['#059669','#F5C542','#D6D3D1']}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom'}}}}))}
+function rpProgress(){
+ const items=rpList();
+ rpOpts('rpItem','Tất cả hạng mục',items.map(x=>[x.key,x.i.name]));
+ rpOpts('rpStatus','Tất cả trạng thái',['Hoàn thành','Đang thực hiện','Quá hạn','Tạm dừng','Chưa bắt đầu'].map(s=>[s,s]));
+ rpOpts('rpOwner','Tất cả phụ trách',[...new Set(items.flatMap(x=>rpSteps(x.i).map(g=>rpOwn(x.i,g))))].sort().map(s=>[s,s]));
+ const q=$('rpQ').value.trim().toLowerCase(),fi=$('rpItem').value,fs=$('rpStatus').value,fo=$('rpOwner').value;
+ $('rpRows').innerHTML=items.filter(x=>!fi||x.key===fi).map(({p,i,key})=>{
+  const a=rpSteps(i).filter(g=>(!fs||sst(g)[0]===fs)&&(!fo||rpOwn(i,g)===fo)&&(!q||[i.name,p.name,g.name,rpOwn(i,g),...(g.trees||[]).map(r=>r.name)].join(' ').toLowerCase().includes(q)));
+  if(!a.length)return '';const shut=rpShut.has(key);
+  return `<tr class="rpgroup" onclick="rpToggle('${esc(key)}')"><td colspan="9">${shut?'▸':'▾'} ${esc(i.name)} <span class="mute">• ${esc(p.name)} • ${a.length} bước • TB ${wavg(rpSteps(i),sp)}%</span></td></tr>`+(shut?'':a.map(g=>`<tr><td><b>${esc(g.name)}</b><div class="mute">Hạn: ${fd(g.due)}</div></td><td>${esc(g.unit)}</td><td>${rpNum(g.plan)}</td><td><b>${rpNum(g.done)}</b></td><td>${rpNum(Math.max(0,g.plan-g.done))}</td><td>${sp(g)}%${rpBarHtml(sp(g))}</td><td><span class="tag ${sst(g)[1]}">${sst(g)[0]}</span></td><td>${esc(rpOwn(i,g))}</td><td><button class="btn sm ghost" onclick="rpGo('${esc(p.id)}','${esc(i.id)}')">${can()?'Cập nhật':'Xem'}</button></td></tr>`+(g.trees||[]).map(r=>`<tr class="rptree"><td style="padding-left:28px">↳ ${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${rpNum(r.plan)}</td><td>${rpNum(r.done)}</td><td>${rpNum(Math.max(0,r.plan-r.done))}</td><td colspan="4"></td></tr>`).join('')).join(''))}).join('')||'<tr><td colspan="9" class="mute">Không có bước nào phù hợp bộ lọc.</td></tr>'}
+function rpBoq(){
+ const items=rpList();rpOpts('rpBItem','Tất cả hạng mục',items.map(x=>[x.key,x.i.name]));
+ const q=$('rpBQ').value.trim().toLowerCase(),fi=$('rpBItem').value;
+ $('rpBRows').innerHTML=items.filter(x=>!fi||x.key===fi).flatMap(({i})=>rpSteps(i).flatMap(g=>((g.trees||[]).length?g.trees:[{name:'Tổng '+g.name.replace('Thi công ','').toLowerCase(),unit:g.unit,plan:g.plan,done:g.done}]).map(r=>({i,g,r,s:RP_SCI[r.name]||'—'})))).filter(x=>!q||[x.i.name,x.g.name,x.r.name,x.s].join(' ').toLowerCase().includes(q))
+  .map(({i,g,r,s})=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(g.name.replace('Thi công ',''))}</td><td>${esc(r.name)}</td><td><i>${esc(s)}</i></td><td>${esc(r.unit)}</td><td>${rpNum(r.plan)}</td><td>${rpNum(r.done)}</td><td>${rpNum(Math.max(0,r.plan-r.done))}</td></tr>`).join('')||'<tr><td colspan="8" class="mute">Không tìm thấy dữ liệu.</td></tr>'}
+function rpLog(){
+ const q=rpList().flatMap(({i})=>(i.stages||[]).flatMap(g=>(g.log||[]).map(k=>({i,g,k})))).sort((a,b)=>b.k.d.localeCompare(a.k.d));
+ $('rpLogQ').innerHTML=q.slice(0,300).map(({i,g,k})=>`<tr><td>${fd(k.d)}</td><td>${esc(i.name)}</td><td>${esc(g.name)}</td><td>${k.q>0?'+':''}${rpNum(k.q)} ${esc(g.unit)}</td><td>${esc(k.by||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Chưa có khối lượng nhập theo ngày.</td></tr>';
+ $('rpLogA').innerHTML=AUDIT.slice(-200).reverse().map(a=>`<tr><td>${esc(new Date(a.at).toLocaleString('vi-VN'))}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.item)}</td><td>${esc(a.detail)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Chưa có thao tác nào.</td></tr>'}
+function rpCSV(){
+ const cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const rows=[['Dự án','Hạng mục','Bước','ĐVT','KL Kế hoạch','Đã thực hiện','Còn lại','Tiến độ (%)','Trạng thái','Phụ trách','Deadline']];
+ rpList().forEach(({p,i})=>rpSteps(i).forEach(g=>rows.push([p.name,i.name,g.name,g.unit,g.plan,g.done,Math.round(Math.max(0,g.plan-g.done)*1000)/1000,sp(g),sst(g)[0],rpOwn(i,g),g.due||''])));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='bao-cao-tien-do-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 load();initDb();
 enter('manager');
