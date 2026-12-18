@@ -68,7 +68,7 @@ tr.ch td{background:var(--nl);font-weight:600;font-size:12px}tr.on>td{background
 
 #rp{display:none}
 @media print{@page{size:A4 landscape;margin:12mm}.app,dialog,#toast{display:none!important}body{background:#fff}#rp{display:block;color:#000;background:#fff;font-size:11px}#rp h1{font-size:20px;margin:0 0 4px}#rp h2{break-before:page;font-size:15px;margin:0 0 4px}#rp p{margin:0 0 8px}#rp table{min-width:0;width:100%;font-size:10px;background:#fff;border-color:#999}#rp th,#rp td{border:1px solid #999;color:#000;padding:3px 5px}#rp th{background:#e8e8e8}#rp tr{break-inside:avoid}}
-</style>
+.ei{border:1px solid transparent;background:transparent;width:100%;min-width:140px;padding:3px 6px}.ei:hover,.ei:focus{border-color:var(--ln);background:var(--sf)}input.ei.n{min-width:88px;width:96px;text-align:right}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -103,8 +103,8 @@ try{const l=JSON.parse(localStorage.getItem('plg')||'null');if(l)S=l}catch(e){}
 const cfg=()=>Object.assign({dl:'2027-11-30',start:'2026-12-01',wd:6,sup:D.sup},S.cfg);
 const supList=()=>cfg().sup;
 
-function calc(it){
- const o=S.items[it.id]||{},c=cfg(),log=o.log||it.log;
+function calc(it0){
+ const o=S.items[it0.id]||{},c=cfg(),log=o.log||it0.log;const it={...it0,plan:o.plan!=null?+o.plan:it0.plan,n:o.n||it0.n};
  const done=it.base+Object.values(log).reduce((a,b)=>a+b,0);
  const dl=o.dl||c.dl,sup=(o.sup||it.sup).filter(Boolean);
  const days=Math.round((P(dl)-T0)/864e5),rem=Math.max(0,it.plan-done);
@@ -190,8 +190,8 @@ function detail(){
  p.its.forEach(x=>{
   if(x.c!==last){last=x.c;const k=p.cl.find(k=>k.c===x.c);rows+=`<tr class="ch"><td colspan="10">${CAT[x.c]}: ${nf(k.done)}/${nf(k.plan)} ${esc(k.u)}${k.done<k.plan?', cần trung bình '+nf(k.need)+' '+esc(k.u)+'/ngày':', đã xong'}</td></tr>`}
   const on=ex&&ex.id===x.id;
-  rows+=`<tr class="${on?'on':''}"><td>${esc(x.n)}</td><td><button class="supb" data-a="sup" data-id="${x.id}">${x.sup.length?x.sup.map(esc).join(', '):'<em>+ Gán giám sát</em>'}</button></td>
-  <td class="r">${nf(x.plan)} <small>${esc(x.u)}</small></td><td class="r">${nf(x.done)}</td><td class="r">${nf(x.rem)}</td>
+  rows+=`<tr class="${on?'on':''}"><td><input class="ei" value="${esc(x.n)}" data-a="ename" data-id="${x.id}" aria-label="Tên hạng mục"></td><td><button class="supb" data-a="sup" data-id="${x.id}">${x.sup.length?x.sup.map(esc).join(', '):'<em>+ Gán giám sát</em>'}</button></td>
+  <td class="r"><input class="ei n" type="number" min="0" step="any" value="${x.plan}" data-a="eplan" data-id="${x.id}" aria-label="Khối lượng kế hoạch"><small>${esc(x.u)}</small></td><td class="r">${nf(x.done)}</td><td class="r">${nf(x.rem)}</td>
   <td><div class="bar"><i style="width:${x.pct*100}%"></i></div>${pc(x.pct)}</td>
   <td><input type="date" value="${x.dl}" data-a="dl" data-id="${x.id}" aria-label="Hạn hoàn thành"><small>${x.days>=0?'còn '+x.days+' ngày':'quá '+(-x.days)+' ngày'}</small></td>
   <td class="r">${x.rem>0?'<b>'+nf(x.need)+'</b>/ngày':'–'}<small>thực tế ${nf(x.rate)}/ngày</small></td>
@@ -203,6 +203,7 @@ function detail(){
  <div class="sc"><div class="sm"><span class="tag ${p.lv}">Hoàn thành ${pc(p.pct)}</span>${p.over?`<span class="tag bad">${p.over} quá hạn</span>`:''}${p.slow?`<span class="tag warn">${p.slow} chậm</span>`:''}
  <span style="flex:1"></span><select id="bs" aria-label="Chọn giám sát">${supList().map(n=>`<option>${esc(n)}</option>`).join('')}</select><button data-a="bulk">Gán cho cả dự án</button></div>
  ${info?`<p class="info">${info}</p>`:''}
+ <p class="info">Sửa trực tiếp tên hạng mục và khối lượng kế hoạch trong bảng. Xóa trống tên hoặc khối lượng để quay về số liệu gốc từ file Excel.</p>
  <div class="tw"><table><thead><tr><th>Hạng mục</th><th>Giám sát</th><th>KL kế hoạch</th><th>Đã làm</th><th>Còn lại</th><th>Tiến độ</th><th>Hạn</th><th>Cần mỗi ngày</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
  d.querySelector('.sc').scrollTop=top;
 }
@@ -243,7 +244,9 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.a,id=t.dataset.id;if(!a)return;
- if(a==='dl')save(id,{dl:t.value||null});
+ if(a==='ename')save(id,{n:t.value.trim()||null});
+ else if(a==='eplan'){const v=parseFloat(t.value);if(t.value.trim()==='')save(id,{plan:null});else if(isNaN(v)||v<=0){toast('Khối lượng kế hoạch phải lớn hơn 0');render()}else save(id,{plan:v})}
+ else if(a==='dl')save(id,{dl:t.value||null});
  else if(a==='chk'){const s=effSup(id),n=t.dataset.n;save(id,{sup:t.checked?[...s,n]:s.filter(x=>x!==n)})}
  else if(a==='fg'){F.g=t.value;render()}else if(a==='fu'){F.u=t.value;render()}
  else if(a==='cdl'&&t.value)saveCfg({dl:t.value});else if(a==='cst'&&t.value)saveCfg({start:t.value});
